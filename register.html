@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Registrieren | Nexoral Cloud</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main>
+    <section class="card auth-card">
+        <h1>Konto erstellen</h1>
+
+        <form id="registerForm">
+            <label for="name">Benutzername</label>
+            <input id="name" maxlength="128" required>
+
+            <label for="email">E-Mail</label>
+            <input id="email" type="email"
+                   autocomplete="email" required>
+
+            <label for="password">Passwort</label>
+            <input id="password" type="password"
+                   minlength="8"
+                   autocomplete="new-password" required>
+
+            <label for="confirm">Passwort wiederholen</label>
+            <input id="confirm" type="password"
+                   minlength="8"
+                   autocomplete="new-password" required>
+
+            <button type="submit">Konto erstellen</button>
+        </form>
+
+        <p id="status" class="status" role="status"></p>
+
+        <a href="login.html">Bereits registriert?</a>
+    </section>
+</main>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
+<script src="auth.js"></script>
+
+<script>
+document.getElementById("registerForm")
+.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const button = event.target.querySelector("button");
+    button.disabled = true;
+
+    const name = document.getElementById("name").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+    const confirm = document.getElementById("confirm").value;
+
+    try {
+        if (password !== confirm) {
+            throw new Error("Die Passwörter stimmen nicht überein.");
+        }
+
+        await Nexoral.register(name, email, password);
+        await Nexoral.login(email, password);
+
+        try {
+            await Nexoral.sendVerification();
+        } catch (error) {
+            console.warn("Verifizierung:", error);
+        }
+
+        location.replace("home.html");
+    } catch (error) {
+        Nexoral.status(Nexoral.message(error), true);
+    } finally {
+        button.disabled = false;
+    }
+});
+</script>
+
+</body>
+</html>
