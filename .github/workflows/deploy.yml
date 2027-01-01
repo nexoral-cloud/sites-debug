@@ -97,8 +97,7 @@ jobs:
           ]
 
           for name in required:
-              if not config[name]:
-     xit(
+              if not configraise SystemExit(
                       f"Missing configuration: {name}"
                   )
 
