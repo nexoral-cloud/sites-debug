@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Meine Cloud | Nexoral</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style_warn.css">
+</head>
+<body>
+
+<header>
+    <div class="logo">☁ Nexoral Cloud</div>
+
+    <nav>
+        <a href="home.html">Dateien</a>
+        <a href="settings.html">Einstellungen</a>
+        <a href="security.html">Sicherheit</a>
+        <button id="logout" type="button">Abmelden</button>
+    </nav>
+</header>
+
+<main id="privateContent" class="hidden">
+    <section class="card">
+        <h1>Willkommen, <span id="username">...</span>!</h1>
+
+        <p>Dein persönlicher Cloud-Speicher.</p>
+
+        <div id="verifyWarning" class="warning hidden">
+            Deine E-Mail-Adresse ist noch nicht bestätigt.
+            <button id="verifyButton" type="button">
+                Bestätigungslink senden
+            </button>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>Dateien hochladen</h2>
+
+        <input type="file" id="fileInput" multiple>
+
+        <button id="uploadButton" type="button">
+            Hochladen
+        </button>
+
+        <p id="uploadStatus" class="status" role="status"></p>
+    </section>
+
+    <section class="card">
+        <h2>Meine Warteschlange</h2>
+
+        <button id="refreshButton" type="button">
+            Aktualisieren
+        </button>
+
+        <ul id="fileList" class="file-list"></ul>
+    </section>
+
+    <section class="info">
+        <p>
+            Dies ist zunächst die Online-Warteschlange.
+            Die automatische Übertragung zum Mini-PC
+            entwickeln wir im nächsten Schritt.
+        </p>
+    </section>
+
+    <p id="status" class="status" role="status"></p>
+</main>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
+<script src="auth.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>
