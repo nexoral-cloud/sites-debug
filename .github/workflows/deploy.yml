@@ -20,10 +20,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v6
 
-      - name: Validate files
+      - name: Check required files
         shell: bash
         run: |
           set -eu
@@ -51,10 +51,12 @@ jobs:
 
           for file in "${files[@]}"; do
             if [ ! -f "$file" ]; then
-              echo "Missing: $file"
+              echo "ERROR: Missing file: $file"
               exit 1
             fi
           done
+
+          echo "All required files found."
 
       - name: Build website
         shell: bash
@@ -88,18 +90,11 @@ jobs:
               "commandsTable": os.environ.get("COMMANDS_TABLE", "").strip()
           }
 
-          required = [
-              "endpoint",
-              "projectId",
-              "bucketId",
-              "databaseId",
-              "filesTable",
-              "commandsTable"
-          ]
-
-          for name in required:
-              if not config[name]:
-                  raise SystemExit(f"Missing configuration: {name}")
+          for name, value in config.items():
+              if not value:
+                  raise SystemExit(
+                      f"Missing configuration: {name}"
+                  )
 
           Path("public/config.js").write_text(
               "window.NEXORAL_CONFIG = " +
@@ -111,13 +106,16 @@ jobs:
 
           touch public/.nojekyll
 
-      - name: Configure Pages
+          echo "Website build completed."
+          ls -la public
+
+      - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload artifact
+      - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:
-          path: publicc
+          path: public
 
   deploy:
     needs: build
@@ -128,6 +126,6 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
-      - name: Deploy
+      - name: Deploy website
         id: deployment
         uses: actions/deploy-pages@v4
