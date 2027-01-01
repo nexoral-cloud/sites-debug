@@ -3,18 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Identität bestätigen</title>
+    <title>Identität bestätigen | Nexoral Cloud</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<main>
+<header class="topbar">
+    <div class="topbar-inner">
+        <a class="brand" href="index.html">☁ Nexoral Cloud</a>
+        <button class="theme-button" data-theme-button
+                type="button">☾</button>
+    </div>
+</header>
+
+<main class="container">
     <section class="card auth-card">
         <h1>Identität bestätigen</h1>
-
-        <p>
-            Lege ein neues Passwort für dein Konto fest.
-        </p>
 
         <form id="form">
             <label for="password">Neues Passwort</label>
@@ -31,7 +35,9 @@
                    autocomplete="new-password"
                    required>
 
-            <button type="submit">Bestätigen</button>
+            <button type="submit">
+                Passwort speichern
+            </button>
         </form>
 
         <p id="status" class="status" role="status"></p>
@@ -40,12 +46,14 @@
     </section>
 </main>
 
+<script src="style.js"></script>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
 <script src="auth.js"></script>
 
 <script>
 const params = new URLSearchParams(location.search);
+
 const userId = params.get("userId");
 const secret = params.get("secret");
 
@@ -53,31 +61,38 @@ history.replaceState({}, "", location.pathname);
 
 if (!userId || !secret) {
     document.getElementById("form").classList.add("hidden");
-    Nexoral.status("Ungültiger oder fehlender Bestätigungslink.", true);
+    Nexoral.status("Ungültiger Bestätigungslink.", true);
 }
 
 document.getElementById("form")
 .addEventListener("submit", async event => {
     event.preventDefault();
 
-    const button = event.target.querySelector("button");
+    const button = event.submitter;
     button.disabled = true;
 
     try {
-        const password = document.getElementById("password").value;
-        const confirm = document.getElementById("confirm").value;
+        const password =
+            document.getElementById("password").value;
+
+        const confirm =
+            document.getElementById("confirm").value;
 
         if (password !== confirm) {
             throw new Error("Passwörter stimmen nicht überein.");
         }
 
-        await Nexoral.finishRecovery(userId, secret, password);
+        await Nexoral.finishRecovery(
+            userId,
+            secret,
+            password
+        );
+
+        event.target.classList.add("hidden");
 
         Nexoral.status(
             "Passwort geändert. Du kannst dich jetzt anmelden."
         );
-
-        document.getElementById("form").classList.add("hidden");
     } catch (error) {
         Nexoral.status(Nexoral.message(error), true);
     } finally {
