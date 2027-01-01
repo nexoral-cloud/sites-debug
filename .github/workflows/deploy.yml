@@ -76,38 +76,45 @@ jobs:
           cp ./*.js public/
           cp ./*.css public/
 
-          python3 - <<'PY'
-          import json
-          import os
-          from pathlib import Path
+          # Check required settings
+          if [ -z "$API_ENDPOINT" ]; then
+            echo "ERROR: PROJECT_API_ENDPOINT is missing"
+            exit 1
+          fi
 
-          config = {
-              "endpoint": os.environ.get("API_ENDPOINT", "").strip(),
-              "projectId": os.environ.get("PROJECT_ID", "").strip(),
-              "bucketId": os.environ.get("BUCKET_ID", "").strip(),
-              "databaseId": os.environ.get("DATABASE_ID", "").strip(),
-              "filesTable": os.environ.get("FILES_TABLE", "").strip(),
-              "commandsTable": os.environ.get("COMMANDS_TABLE", "").strip()
-          }
+          if [ -z "$PROJECT_ID" ]; then
+            echo "ERROR: PROJECT_ID is missing"
+            exit 1
+          fi
 
-          required = [
-              "endpoint",
-              "projectId",
-              "bucketId"
-          ]
+          if [ -z "$BUCKET_ID" ]; then
+            echo "ERROR: PROJECT_WARTESCHLANGE is missing"
+            exit 1
+          fi
 
-          for name in required:
-              if not config[name]:
-                  raise SystemExit(
-                      f"Missing configuration  )
+          # Generate public Appwrite configuration
+          export API_ENDPOINT PROJECT_ID BUCKET_ID
+          export DATABASE_ID FILES_TABLE COMMANDS_TABLE
 
-          Path("public/config.js").write_text(
+          node -e '
+            const fs = require("fs");
+
+            const config = {
+              endpoint: process.env.API_ENDPOINT,
+              projectId: process.env.PROJECT_ID,
+              bucketId: process.env.BUCKET_ID,
+              databaseId: process.env.DATABASE_ID || "",
+              filesTable: process.env.FILES_TABLE || "",
+              commandsTable: process.env.COMMANDS_TABLE || ""
+            };
+
+            fs.writeFileSync(
+              "public/config.js",
               "window.NEXORAL_CONFIG = " +
-              json.dumps(config, ensure_ascii=False) +
-              ";\n",
-              encoding="utf-8"
-          )
-          PY
+              JSON.stringify(config) +
+              ";\n"
+            );
+          '
 
           touch public/.nojekyll
 
