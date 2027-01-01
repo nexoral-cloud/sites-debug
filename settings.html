@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Einstellungen | Nexoral Cloud</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Einstellungen | Nexoral Cloud</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
@@ -26,6 +26,7 @@
 </header>
 
 <main id="privateContent" class="container hidden">
+
     <section class="card">
         <h1>Einstellungen</h1>
 
@@ -43,60 +44,41 @@
     <section class="card">
         <h2>Profil</h2>
 
-        <p>E-Mail: <strong id="email"></strong></p>
+        <p>
+            E-Mail:
+            <strong id="email"></strong>
+        </p>
 
         <form id="nameForm">
             <label for="name">Anzeigename</label>
-            <input id="name" maxlength="128" required>
 
-            <button type="submit">Speichern</button>
+            <input
+                id="name"
+                maxlength="128"
+                required
+            >
+
+            <button type="submit">
+                Namen speichern
+            </button>
         </form>
     </section>
 
     <section class="card">
         <h2>Anmeldung</h2>
 
-        <form id="passwordForm">
-            <label for="oldPassword">Aktuelles Passwort</label>
-            <input id="oldPassword"
-                   type="password"
-                   autocomplete="current-password"
-                   required>
-
-            <label for="newPassword">Neues Passwort</label>
-            <input id="newPassword"
-                   type="password"
-                   autocomplete="new-password"
-                   minlength="8"
-                   required>
-
-            <label for="confirmPassword">Passwort wiederholen</label>
-            <input id="confirmPassword"
-                   type="password"
-                   autocomplete="new-password"
-                   minlength="8"
-                   required>
-
-            <button type="submit">Passwort ändern</button>
-        </form>
-
-        <div class="row">
-            <a class="button secondary"
-               href="paskeys_managment.html">
-                Passkeys verwalten
-            </a>
-
-            <a class="button secondary"
-               href="security.html">
-                2FA verwalten
-            </a>
-        </div>
+        <a class="button secondary"
+           href="security.html">
+            Sicherheit verwalten
+        </a>
     </section>
 
     <section class="card">
         <h2>Sitzung</h2>
 
-        <button id="logout" class="danger" type="button">
+        <button id="logout"
+                class="danger"
+                type="button">
             Abmelden
         </button>
     </section>
