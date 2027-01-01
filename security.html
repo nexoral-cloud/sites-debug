@@ -9,74 +9,166 @@
 </head>
 <body>
 
-<header>
-    <div class="logo">☁ Nexoral Cloud</div>
+<header class="topbar">
+    <div class="topbar-inner">
+        <div class="brand">☁ Nexoral Cloud</div>
 
-    <nav>
-        <a href="home.html">Cloud</a>
-        <a href="settings.html">Einstellungen</a>
-    </nav>
+        <nav class="navbar" aria-label="Hauptnavigation">
+            <a data-nav href="home.html">Home</a>
+            <a data-nav href="cloud.html">Cloud</a>
+            <a data-nav href="settings.html">Einstellungen</a>
+            <a data-nav href="security.html">Sicherheit</a>
+        </nav>
+
+        <button class="theme-button" data-theme-button
+                type="button">☾</button>
+    </div>
 </header>
 
-<main id="privateContent" class="hidden">
+<main id="privateContent" class="container hidden">
     <section class="card">
         <h1>Sicherheit</h1>
 
         <p>
             E-Mail bestätigt:
-            <strong id="verified">...</strong>
+            <strong id="emailState">...</strong>
         </p>
 
-        <button id="verifyButton" type="button">
-            E-Mail-Verifizierung senden
+        <p>
+            2FA:
+            <strong id="mfaState">...</strong>
+        </p>
+
+        <button id="verifyEmail" class="secondary" type="button">
+            E-Mail bestätigen
+        </button>
+    </section>
+
+    <section class="card">
+        <h2>Authenticator-App</h2>
+
+        <button id="setupTotp" type="button">
+            Authenticator einrichten
         </button>
 
-        <p id="status" class="status" role="status"></p>
+        <div id="totpSetup" class="hidden">
+            <label for="totpSecret">Einrichtungsschlüssel</label>
+            <input id="totpSecret" readonly>
+
+            <form id="verifyTotpForm">
+                <label for="totpCode">Sechsstelliger Code</label>
+                <input id="totpCode"
+                       inputmode="numeric"
+                       autocomplete="one-time-code"
+                       maxlength="6"
+                       pattern="[0-9]{6}"
+                       required>
+
+                <button type="submit">
+                    Bestätigen
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>Zwei-Faktor-Authentifizierung</h2>
+
+        <button id="generateCodes" class="secondary"
+                type="button">
+            Wiederherstellungscodes erstellen
+        </button>
+
+        <div id="recoveryArea" class="hidden">
+            <div class="warning">
+                Speichere diese Codes sicher.
+                Jeder Code kann nur einmal verwendet werden.
+            </div>
+
+            <pre id="recoveryCodes"
+                 style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
+
+            <button id="confirmCodes" type="button">
+                Codes sicher gespeichert
+            </button>
+        </div>
+
+        <div class="row">
+            <button id="enableMfa" type="button" disabled>
+                2FA aktivieren
+            </button>
+
+            <button id="disableMfa"
+                    class="danger hidden"
+                    type="button">
+                2FA deaktivieren
+            </button>
+        </div>
     </section>
 
     <section class="card">
         <h2>Passkeys</h2>
 
-        <p>
-            Passkeys ermöglichen eine Anmeldung ohne
-            klassisches Passwort.
-        </p>
-
-        <a class="button" href="paskeys_managment.html">
+        <a class="button secondary"
+           href="paskeys_managment.html">
             Passkeys verwalten
         </a>
     </section>
 
-    <section class="card">
-        <h2>Passwort</h2>
-
-        <p>
-            Falls du dein Passwort vergessen hast,
-            kannst du es per E-Mail zurücksetzen.
-        </p>
-
-        <a href="forgot.html">Passwort zurücksetzen</a>
-    </section>
+    <p id="status" class="status" role="status"></p>
 </main>
 
+<script src="style.js"></script>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
 <script src="auth.js"></script>
 
 <script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+
 (async () => {
     const user = await Nexoral.requireUser();
 
     if (!user) return;
 
-    document.getElementById("privateContent")
-        .classList.remove("hidden");
+    $("privateContent").classList.remove("hidden");
 
-    document.getElementById("verified").textContent =
+    const account = Nexoral.init().account;
+
+    let totpVerified = false;
+    let codesSaved = false;
+
+    $("emailState").textContent =
         user.emailVerification ? "Ja" : "Nein";
 
-    document.getElementById("verifyButton")
-    .addEventListener("click", async () => {
+    async function refreshState() {
+        const current = await account.get();
+        const factors = await account.listMfaFactors();
+
+        totpVerified = Boolean(factors.totp);
+
+        $("mfaState").textContent =
+            current.mfa ? "Aktiviert" : "Deaktiviert";
+
+        $("enableMfa").classList.toggle(
+            "hidden",
+            Boolean(current.mfa)
+        );
+
+        $("disableMfa").classList.toggle(
+            "hidden",
+            !current.mfa
+        );
+
+        $("setupTotp").disabled = Boolean(factors.totp);
+
+        $("enableMfa").disabled =
+            !totpVerified || !codesSaved;
+    }
+
+    $("verifyEmail").addEventListener("click", async () => {
         try {
             await Nexoral.sendVerification();
             Nexoral.status("Bestätigungslink versendet.");
@@ -84,6 +176,136 @@
             Nexoral.status(Nexoral.message(error), true);
         }
     });
+
+    $("setupTotp").addEventListener("click", async () => {
+        const button = $("setupTotp");
+        button.disabled = true;
+
+        try {
+            const result = await account.createMfaAuthenticator({
+                type: "totp"
+            });
+
+            $("totpSecret").value = result.secret;
+            $("totpSetup").classList.remove("hidden");
+
+            Nexoral.status("Schlüssel in Authenticator-App eingeben.");
+        } catch (error) {
+            Nexoral.status(Nexoral.message(error), true);
+            button.disabled = false;
+        }
+    });
+
+    $("verifyTotpForm").addEventListener("submit", async event => {
+        event.preventDefault();
+
+        const button = event.submitter;
+        button.disabled = true;
+
+        try {
+            await account.updateMfaAuthenticator({
+                type: "totp",
+                otp: $("totpCode").value.trim()
+            });
+
+            $("totpSecret").value = "";
+            $("totpSetup").classList.add("hidden");
+
+            Nexoral.status("Authenticator bestätigt!");
+
+            await refreshState();
+        } catch (error) {
+            Nexoral.status(Nexoral.message(error), true);
+        } finally {
+            button.disabled = false;
+        }
+    });
+
+    $("generateCodes").addEventListener("click", async () => {
+        const button = $("generateCodes");
+        button.disabled = true;
+
+        try {
+            const result = await account.createMfaRecoveryCodes();
+
+            $("recoveryCodes").textContent =
+                result.recoveryCodes.join("\n");
+
+            $("recoveryArea").classList.remove("hidden");
+
+            Nexoral.status("Codes sicher speichern.");
+        } catch (error) {
+            Nexoral.status(Nexoral.message(error), true);
+            button.disabled = false;
+        }
+    });
+
+    $("confirmCodes").addEventListener("click", () => {
+        if (!confirm("Hast du alle Codes sicher gespeichert?")) {
+            return;
+        }
+
+        codesSaved = true;
+
+        $("recoveryCodes").textContent = "";
+        $("recoveryArea").classList.add("hidden");
+
+        $("enableMfa").disabled = !totpVerified;
+
+        Nexoral.status("Codes bestätigt.");
+    });
+
+    $("enableMfa").addEventListener("click", async () => {
+        const button = $("enableMfa");
+        button.disabled = true;
+
+        try {
+            if (!totpVerified || !codesSaved) {
+                throw new Error(
+                    "Authenticator und Wiederherstellungscodes fehlen."
+                );
+            }
+
+            await account.updateMFA({
+                mfa: true
+            });
+
+            Nexoral.status("2FA aktiviert!");
+
+            await refreshState();
+        } catch (error) {
+            Nexoral.status(Nexoral.message(error), true);
+        } finally {
+            await refreshState().catch(() => {});
+        }
+    });
+
+    $("disableMfa").addEventListener("click", async () => {
+        if (!confirm("2FA wirklich deaktivieren?")) return;
+
+        const button = $("disableMfa");
+        button.disabled = true;
+
+        try {
+            await account.updateMFA({
+                mfa: false
+            });
+
+            Nexoral.status("2FA deaktiviert.");
+
+            await refreshState();
+        } catch (error) {
+            Nexoral.status(Nexoral.message(error), true);
+        } finally {
+            button.disabled = false;
+        }
+    });
+
+    try {
+        await refreshState();
+    } catch (error) {
+        Nexoral.status(Nexoral.message(error), true);
+    }
 })();
 </script>
 
