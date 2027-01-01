@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Identität bestätigen</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main>
+    <section class="card auth-card">
+        <h1>Identität bestätigen</h1>
+
+        <p>
+            Lege ein neues Passwort für dein Konto fest.
+        </p>
+
+        <form id="form">
+            <label for="password">Neues Passwort</label>
+            <input id="password"
+                   type="password"
+                   minlength="8"
+                   autocomplete="new-password"
+                   required>
+
+            <label for="confirm">Passwort wiederholen</label>
+            <input id="confirm"
+                   type="password"
+                   minlength="8"
+                   autocomplete="new-password"
+                   required>
+
+            <button type="submit">Bestätigen</button>
+        </form>
+
+        <p id="status" class="status" role="status"></p>
+
+        <a href="login.html">Zur Anmeldung</a>
+    </section>
+</main>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
+<script src="auth.js"></script>
+
+<script>
+const params = new URLSearchParams(location.search);
+const userId = params.get("userId");
+const secret = params.get("secret");
+
+history.replaceState({}, "", location.pathname);
+
+if (!userId || !secret) {
+    document.getElementById("form").classList.add("hidden");
+    Nexoral.status("Ungültiger oder fehlender Bestätigungslink.", true);
+}
+
+document.getElementById("form")
+.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const button = event.target.querySelector("button");
+    button.disabled = true;
+
+    try {
+        const password = document.getElementById("password").value;
+        const confirm = document.getElementById("confirm").value;
+
+        if (password !== confirm) {
+            throw new Error("Passwörter stimmen nicht überein.");
+        }
+
+        await Nexoral.finishRecovery(userId, secret, password);
+
+        Nexoral.status(
+            "Passwort geändert. Du kannst dich jetzt anmelden."
+        );
+
+        document.getElementById("form").classList.add("hidden");
+    } catch (error) {
+        Nexoral.status(Nexoral.message(error), true);
+    } finally {
+        button.disabled = false;
+    }
+});
+</script>
+
+</body>
+</html>
