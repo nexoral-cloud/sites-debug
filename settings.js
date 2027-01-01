@@ -8,10 +8,14 @@
     document.getElementById("privateContent")
         .classList.remove("hidden");
 
-    document.getElementById("email").textContent = user.email;
-    document.getElementById("name").value = user.name || "";
+    document.getElementById("email").textContent =
+        user.email;
 
-    const themeSelect = document.getElementById("themeSelect");
+    document.getElementById("name").value =
+        user.name || "";
+
+    const themeSelect =
+        document.getElementById("themeSelect");
 
     themeSelect.value = NexoralStyle.getTheme();
 
@@ -42,45 +46,10 @@
 
                 Nexoral.status("Name gespeichert!");
             } catch (error) {
-                Nexoral.status(Nexoral.message(error), true);
-            } finally {
-                button.disabled = false;
-            }
-        });
-
-    document.getElementById("passwordForm")
-        .addEventListener("submit", async event => {
-            event.preventDefault();
-
-            const button = event.submitter;
-            button.disabled = true;
-
-            try {
-                const oldPassword =
-                    document.getElementById("oldPassword").value;
-
-                const password =
-                    document.getElementById("newPassword").value;
-
-                const confirm =
-                    document.getElementById("confirmPassword").value;
-
-                if (password !== confirm) {
-                    throw new Error(
-                        "Die neuen Passwörter stimmen nicht überein."
-                    );
-                }
-
-                await Nexoral.changePassword(
-                    oldPassword,
-                    password
+                Nexoral.status(
+                    Nexoral.message(error),
+                    true
                 );
-
-                event.target.reset();
-
-                Nexoral.status("Passwort erfolgreich geändert!");
-            } catch (error) {
-                Nexoral.status(Nexoral.message(error), true);
             } finally {
                 button.disabled = false;
             }
