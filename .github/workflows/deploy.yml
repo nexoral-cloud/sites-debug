@@ -1,0 +1,97 @@
+name: Deploy Nexoral Cloud
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Check required files
+        run: |
+          set -eu
+          for file in \
+            index.html login.html register.html forgot.html \
+            home.html settings.html security.html \
+            paskeys_managment.html email_verifyed.html \
+            verfification.html auth.js app.js settings.js \
+            style.css style_warn.css
+          do
+            test -f "$file" || {
+              echo "Missing file: $file"
+              exit 1
+            }
+          done
+
+      - name: Create website
+        env:
+          API_ENDPOINT: ${{ secrets.PROJECT_API_ENDPOINT }}
+          PROJECT_ID: ${{ secrets.PROJECT_ID }}
+          BUCKET_ID: ${{ secrets.PROJECT_WARTESCHLANGE }}
+        run: |
+          set -eu
+          mkdir -p public
+
+          cp ./*.html public/
+          cp ./*.js public/
+          cp ./*.css public/
+
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          config = {
+              "endpoint": os.environ.get("API_ENDPOINT", "").strip(),
+              "projectId": os.environ.get("PROJECT_ID", "").strip(),
+              "bucketId": os.environ.get("BUCKET_ID", "").strip()
+          }
+
+          if not config["endpoint"] or not config["projectId"]:
+              raise SystemExit("Appwrite endpoint or project ID missing")
+
+          Path("public/config.js").write_text(
+              "window.NEXORAL_CONFIG = " +
+              json.dumps(config, ensure_ascii=False) + ";\n",
+              encoding="utf-8"
+          )
+          PY
+
+          touch public/.nojekyll
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload website
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy website
+        id: deployment
+        uses: actions/deploy-pages@v4
