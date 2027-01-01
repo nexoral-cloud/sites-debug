@@ -3,9 +3,9 @@
 const CONFIG = window.NEXORAL_CONFIG || {};
 
 const Nexoral = (() => {
-    let client = null;
-    let account = null;
-    let storage = null;
+    let client;
+    let account;
+    let storage;
 
     function init() {
         if (!window.Appwrite) {
@@ -38,9 +38,8 @@ const Nexoral = (() => {
         if (!element) return;
 
         element.textContent = text;
-        element.className = "status " + (
-            error ? "error" : "success"
-        );
+        element.className =
+            "status " + (error ? "error" : "success");
     }
 
     async function currentUser() {
@@ -50,8 +49,13 @@ const Nexoral = (() => {
     async function requireUser() {
         try {
             return await currentUser();
-        } catch {
-            location.replace("login.html");
+        } catch (error) {
+            if (error.type === "user_more_factors_required") {
+                location.replace("login.html");
+            } else {
+                location.replace("login.html");
+            }
+
             return null;
         }
     }
@@ -114,18 +118,28 @@ const Nexoral = (() => {
         });
     }
 
+    async function changePassword(oldPassword, password) {
+        return init().account.updatePassword({
+            oldPassword,
+            password
+        });
+    }
+
     function bindLogout() {
         const button = document.getElementById("logout");
 
-        if (button) {
-            button.addEventListener("click", async () => {
-                try {
-                    await logout();
-                } catch (error) {
-                    status(message(error), true);
-                }
-            });
-        }
+        if (!button) return;
+
+        button.addEventListener("click", async () => {
+            button.disabled = true;
+
+            try {
+                await logout();
+            } catch (error) {
+                status(message(error), true);
+                button.disabled = false;
+            }
+        });
     }
 
     return {
@@ -141,6 +155,7 @@ const Nexoral = (() => {
         verifyEmail,
         sendRecovery,
         finishRecovery,
+        changePassword,
         bindLogout
     };
 })();
