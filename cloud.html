@@ -1,278 +1,405 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexoral Cloud</title>
 
-    <title>Nexoral Cloud | Dateien</title>
+<style>
+:root {
+    color-scheme: light;
+    --bg: #f3f7fc;
+    --surface: #ffffff;
+    --surface2: #f0f5fc;
+    --text: #17243a;
+    --muted: #687b94;
+    --border: #dce5f0;
+    --primary: #1686e8;
+    --primaryHover: #0873d1;
+    --shadow: 0 12px 35px rgba(27, 52, 91, .07);
+}
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+html[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0b1220;
+    --surface: #141e30;
+    --surface2: #1c2a40;
+    --text: #edf5ff;
+    --muted: #9aacc5;
+    --border: #2c3b52;
+    --primary: #2997ff;
+    --primaryHover: #147cda;
+    --shadow: 0 12px 35px rgba(0, 0, 0, .15);
+}
 
-        body {
-            margin: 0;
-            font-family: "Segoe UI", Arial, sans-serif;
-            background: #0b1120;
-            color: #f8fafc;
-        }
+* {
+    box-sizing: border-box;
+}
 
-        header {
-            padding: 22px 6%;
-            background: #111b30;
-            border-bottom: 1px solid #29364d;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 15px;
-            flex-wrap: wrap;
-        }
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", Arial, sans-serif;
+    transition: background .2s, color .2s;
+}
 
-        .logo {
-            font-size: 25px;
-            font-weight: 750;
-            color: #38bdf8;
-        }
+button, input {
+    font: inherit;
+}
 
-        nav a {
-            color: #cbd5e1;
-            text-decoration: none;
-            margin-left: 18px;
-        }
+button {
+    cursor: pointer;
+}
 
-        nav a.active {
-            color: #38bdf8;
-        }
+button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
 
-        main {
-            max-width: 1100px;
-            margin: 40px auto;
-            padding: 0 20px;
-        }
+header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
 
-        h1 {
-            font-size: 30px;
-            margin-bottom: 8px;
-        }
+.navbar {
+    max-width: 1200px;
+    margin: auto;
+    padding: 17px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+}
 
-        .subtitle {
-            color: #94a3b8;
-            margin-bottom: 30px;
-        }
+.brand {
+    color: var(--primary);
+    font-size: 23px;
+    font-weight: 800;
+    text-decoration: none;
+}
 
-        .panel {
-            background: #111b30;
-            border: 1px solid #29364d;
-            border-radius: 18px;
-            padding: 25px;
-            margin-bottom: 25px;
-            box-shadow: 0 12px 35px #0002;
-        }
+nav {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    flex-wrap: wrap;
+}
 
-        .panel-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 12px;
-            margin-bottom: 20px;
-        }
+nav a {
+    color: var(--muted);
+    text-decoration: none;
+    padding: 8px 0;
+    border-bottom: 2px solid transparent;
+}
 
-        .panel-header h2 {
-            margin: 0;
-            font-size: 20px;
-        }
+nav a:hover,
+nav a.active {
+    color: var(--primary);
+    border-color: var(--primary);
+}
 
-        button {
-            background: #0284c7;
-            border: 0;
-            color: white;
-            padding: 11px 17px;
-            border-radius: 9px;
-            cursor: pointer;
-            font-weight: 600;
-        }
+main {
+    max-width: 1100px;
+    margin: 40px auto;
+    padding: 0 20px 60px;
+}
 
-        button:hover {
-            background: #0369a1;
-        }
+.page-title {
+    font-size: 32px;
+    margin: 0 0 7px;
+}
 
-        button:disabled {
-            opacity: .5;
-            cursor: not-allowed;
-        }
+.subtitle {
+    color: var(--muted);
+    margin: 0 0 30px;
+}
 
-        .upload-area {
-            border: 2px dashed #334155;
-            border-radius: 13px;
-            padding: 30px;
-            text-align: center;
-        }
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 25px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow);
+}
 
-        input[type="file"] {
-            max-width: 100%;
-            margin-bottom: 15px;
-        }
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
 
-        .file-list {
-            display: grid;
-            gap: 12px;
-        }
+.card-header h2 {
+    margin: 0;
+    font-size: 20px;
+}
 
-        .file {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            padding: 16px;
-            border-radius: 12px;
-            background: #1e293b;
-            border: 1px solid #334155;
-        }
+.btn {
+    border: none;
+    border-radius: 11px;
+    padding: 11px 18px;
+    font-weight: 650;
+    background: var(--primary);
+    color: white;
+    transition: transform .15s, background .15s;
+}
 
-        .file-icon {
-            font-size: 30px;
-        }
+.btn:hover:not(:disabled) {
+    background: var(--primaryHover);
+    transform: translateY(-1px);
+}
 
-        .file-info {
-            flex: 1;
-            min-width: 0;
-        }
+.btn-secondary {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
 
-        .file-name {
-            font-weight: 650;
-            overflow-wrap: anywhere;
-        }
+.btn-secondary:hover:not(:disabled) {
+    background: var(--border);
+}
 
-        .file-details {
-            font-size: 13px;
-            color: #94a3b8;
-            margin-top: 5px;
-        }
+.upload-zone {
+    border: 2px dashed var(--border);
+    background: var(--surface2);
+    border-radius: 17px;
+    padding: 36px 20px;
+    text-align: center;
+    transition: .2s;
+}
 
-        .file-actions {
-            display: flex;
-            gap: 8px;
-        }
+.upload-zone.dragover {
+    border-color: var(--primary);
+    background: var(--surface);
+}
 
-        .file-actions button {
-            white-space: nowrap;
-        }
+.upload-icon {
+    font-size: 45px;
+    margin-bottom: 12px;
+}
 
-        .secondary {
-            background: #334155;
-        }
+.upload-zone h3 {
+    margin: 0 0 8px;
+}
 
-        .secondary:hover {
-            background: #475569;
-        }
+.upload-zone p {
+    color: var(--muted);
+}
 
-        .message {
-            color: #94a3b8;
-            padding: 15px 0;
-            overflow-wrap: anywhere;
-        }
+#fileInput {
+    display: none;
+}
 
-        .error {
-            color: #fca5a5;
-        }
+.selected-files {
+    margin: 15px 0;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
 
-        .success {
-            color: #86efac;
-        }
+.upload-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
 
-        .preview {
-            width: 100%;
-            min-height: 150px;
-            max-height: 70vh;
-            border: 0;
-            border-radius: 10px;
-            background: white;
-        }
+.progress {
+    width: 100%;
+    height: 9px;
+    border-radius: 10px;
+    background: var(--border);
+    overflow: hidden;
+    margin-top: 18px;
+    display: none;
+}
 
-        .preview-image {
-            max-width: 100%;
-            max-height: 65vh;
-            display: block;
-            margin: auto;
-        }
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: var(--primary);
+    transition: width .2s;
+}
 
-        @media (max-width: 650px) {
-            .file {
-                align-items: flex-start;
-                flex-wrap: wrap;
-            }
+.status {
+    margin-top: 14px;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
 
-            .file-actions {
-                width: 100%;
-            }
+.error {
+    color: #e35b66;
+}
 
-            .file-actions button {
-                flex: 1;
-            }
-        }
-    </style>
+.success {
+    color: #23a66a;
+}
+
+.file-list {
+    display: grid;
+    gap: 11px;
+}
+
+.file-row {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.file-icon {
+    font-size: 29px;
+}
+
+.file-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.file-name {
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+
+.file-meta {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.file-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.empty {
+    text-align: center;
+    padding: 32px 15px;
+    color: var(--muted);
+}
+
+.badge {
+    display: inline-block;
+    border-radius: 20px;
+    padding: 4px 9px;
+    background: var(--border);
+    color: var(--muted);
+    font-size: 12px;
+}
+
+@media(max-width: 650px) {
+    .file-row {
+        flex-wrap: wrap;
+    }
+
+    .file-actions {
+        width: 100%;
+    }
+
+    .file-actions .btn {
+        flex: 1;
+    }
+
+    .page-title {
+        font-size: 27px;
+    }
+}
+</style>
 </head>
 
 <body>
 
 <header>
-    <div class="logo">Nexoral Cloud</div>
+    <div class="navbar">
+        <a class="brand" href="home.html">Nexoral Cloud</a>
 
-    <nav>
-        <a href="home.html">Home</a>
-        <a href="cloud.html" class="active">Cloud</a>
-        <a href="settings.html">Einstellungen</a>
-        <a href="security.html">Sicherheit</a>
-    </nav>
+        <nav>
+            <a href="home.html">Home</a>
+            <a href="cloud.html" class="active">Cloud</a>
+            <a href="settings.html">Einstellungen</a>
+            <a href="security.html">Sicherheit</a>
+            <button class="btn btn-secondary" id="themeButton">
+                Modus wechseln
+            </button>
+        </nav>
+    </div>
 </header>
 
 <main>
-    <h1>Meine Dateien</h1>
+    <h1 class="page-title">Meine Cloud</h1>
     <p class="subtitle">
-        Verwalte deine Dateien in der Nexoral-Cloud.
+        Deine Dateien, übersichtlich an einem Ort.
     </p>
 
-    <section class="panel">
-        <div class="panel-header">
-            <h2>Datei hochladen</h2>
+    <section class="card">
+        <div class="card-header">
+            <h2>Dateien hochladen</h2>
         </div>
 
-        <div class="upload-area">
-            <input type="file" id="uploadFile">
-            <br>
-            <button id="uploadButton">
-                Hochladen
-            </button>
-        </div>
+        <div class="upload-zone" id="dropZone">
+            <div class="upload-icon">☁️</div>
 
-        <p id="uploadStatus" class="message"></p>
+            <h3>Dateien hier ablegen</h3>
+            <p>Oder wähle Dateien von deinem Gerät aus.</p>
+
+            <input type="file" id="fileInput" multiple>
+
+            <div class="selected-files" id="selectedFiles">
+                Noch keine Dateien ausgewählt
+            </div>
+
+            <div class="upload-actions">
+                <button class="btn btn-secondary" id="selectButton">
+                    Dateien auswählen
+                </button>
+
+                <button class="btn" id="uploadButton" disabled>
+                    Hochladen
+                </button>
+            </div>
+
+            <div class="progress" id="progress">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+
+            <div class="status" id="uploadStatus"></div>
+        </div>
     </section>
 
-    <section class="panel">
-        <div class="panel-header">
+    <section class="card">
+        <div class="card-header">
             <h2>Dateimanager</h2>
 
-            <button id="refreshButton" class="secondary">
+            <button class="btn btn-secondary" id="refreshFiles">
                 Aktualisieren
             </button>
         </div>
 
-        <div id="fileList" class="file-list">
-            <p class="message">Dateien werden geladen ...</p>
+        <div class="file-list" id="managerList">
+            <div class="empty">Dateien werden geladen ...</div>
         </div>
     </section>
 
-    <section class="panel" id="previewPanel" hidden>
-        <div class="panel-header">
-            <h2 id="previewTitle">Vorschau</h2>
+    <section class="card">
+        <div class="card-header">
+            <h2>Warteschlange</h2>
 
-            <button id="closePreview" class="secondary">
-                Schließen
+            <button class="btn btn-secondary" id="refreshQueue">
+                Aktualisieren
             </button>
         </div>
 
-        <div id="previewContent"></div>
+        <div class="file-list" id="queueList">
+            <div class="empty">Warteschlange wird geladen ...</div>
+        </div>
     </section>
 </main>
 
