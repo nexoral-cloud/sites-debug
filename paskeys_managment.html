@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Passkeys | Nexoral Cloud</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Passkeys | Nexoral Cloud</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style_warn.css">
 </head>
 <body>
 
@@ -19,19 +20,24 @@
             <a class="active" href="security.html">Sicherheit</a>
         </nav>
 
-        <button class="theme-button" data-theme-button
+        <button class="theme-button"
+                data-theme-button
                 type="button">☾</button>
     </div>
 </header>
 
 <main id="privateContent" class="container hidden">
+
     <section class="card">
-        <h1>Passkeys</h1>
+        <h1>Passkeys verwalten</h1>
 
         <label for="passkeyName">Passkey-Name</label>
-        <input id="passkeyName"
-               maxlength="100"
-               placeholder="Mein Windows-PC">
+
+        <input
+            id="passkeyName"
+            maxlength="100"
+            placeholder="Mein Windows-PC"
+        >
 
         <button id="createPasskey" type="button">
             + Passkey hinzufügen
@@ -49,6 +55,7 @@
 
         <ul id="passkeyList" class="file-list"></ul>
     </section>
+
 </main>
 
 <script src="style.js"></script>
@@ -69,6 +76,15 @@ const $ = id => document.getElementById(id);
     $("privateContent").classList.remove("hidden");
 
     const account = Nexoral.init().account;
+
+    function handlePasskeyError(error) {
+        if (error.type === "user_reauthentication_required") {
+            location.href = "verification.html";
+            return;
+        }
+
+        Nexoral.status(Nexoral.message(error), true);
+    }
 
     async function refresh() {
         const list = $("passkeyList");
@@ -100,11 +116,13 @@ const $ = id => document.getElementById(id);
 
                 rename.addEventListener("click", async () => {
                     const name = prompt(
-                        "Neuer Name:",
+                        "Neuer Passkey-Name:",
                         passkey.name || ""
                     );
 
                     if (name === null || !name.trim()) return;
+
+                    rename.disabled = true;
 
                     try {
                         await account.updatePasskey({
@@ -112,9 +130,12 @@ const $ = id => document.getElementById(id);
                             name: name.trim()
                         });
 
+                        Nexoral.status("Passkey umbenannt!");
                         await refresh();
                     } catch (error) {
-                        Nexoral.status(Nexoral.message(error), true);
+                        handlePasskeyError(error);
+                    } finally {
+                        rename.disabled = false;
                     }
                 });
 
@@ -124,16 +145,23 @@ const $ = id => document.getElementById(id);
                 remove.textContent = "Löschen";
 
                 remove.addEventListener("click", async () => {
-                    if (!confirm("Passkey wirklich löschen?")) return;
+                    if (!confirm("Passkey wirklich löschen?")) {
+                        return;
+                    }
+
+                    remove.disabled = true;
 
                     try {
                         await account.deletePasskey({
                             passkeyId: passkey.$id
                         });
 
+                        Nexoral.status("Passkey gelöscht!");
                         await refresh();
                     } catch (error) {
-                        Nexoral.status(Nexoral.message(error), true);
+                        handlePasskeyError(error);
+                    } finally {
+                        remove.disabled = false;
                     }
                 });
 
@@ -142,7 +170,7 @@ const $ = id => document.getElementById(id);
                 list.appendChild(item);
             }
         } catch (error) {
-            Nexoral.status(Nexoral.message(error), true);
+            handlePasskeyError(error);
         }
     }
 
@@ -161,7 +189,7 @@ const $ = id => document.getElementById(id);
             const name = $("passkeyName").value.trim();
 
             if (!name) {
-                throw new Error("Bitte einen Namen eingeben.");
+                throw new Error("Bitte Passkey-Namen eingeben.");
             }
 
             const challenge = await account.createPasskey({
@@ -186,11 +214,11 @@ const $ = id => document.getElementById(id);
 
             $("passkeyName").value = "";
 
-            Nexoral.status("Passkey erstellt!");
+            Nexoral.status("Passkey erfolgreich erstellt!");
 
             await refresh();
         } catch (error) {
-            Nexoral.status(Nexoral.message(error), true);
+            handlePasskeyError(error);
         } finally {
             button.disabled = false;
         }
