@@ -3,23 +3,34 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>E-Mail bestätigen</title>
+    <title>E-Mail bestätigen | Nexoral Cloud</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<main>
-    <section class="card auth-card">
-        <h1>E-Mail-Verifizierung</h1>
+<header class="topbar">
+    <div class="topbar-inner">
+        <a class="brand" href="index.html">☁ Nexoral Cloud</a>
+        <button class="theme-button" data-theme-button
+                type="button">☾</button>
+    </div>
+</header>
+
+<main class="container">
+    <section class="card auth-card center">
+        <h1>E-Mail bestätigen</h1>
 
         <p id="status" class="status" role="status">
-            Verifizierung wird geprüft ...
+            Verifizierung läuft ...
         </p>
 
-        <a href="home.html">Zur Cloud</a>
+        <a class="button" href="home.html">
+            Zur Cloud
+        </a>
     </section>
 </main>
 
+<script src="style.js"></script>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
 <script src="auth.js"></script>
