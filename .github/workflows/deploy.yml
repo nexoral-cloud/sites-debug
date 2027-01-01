@@ -46,6 +46,7 @@ jobs:
             style.js
             style.css
             style_warn.css
+            cloud_catalog.js
           )
 
           for file in "${files[@]}"; do
