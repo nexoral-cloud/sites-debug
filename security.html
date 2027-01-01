@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Sicherheit | Nexoral Cloud</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="style_warn.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sicherheit | Nexoral Cloud</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style_warn.css">
 </head>
 <body>
 
@@ -20,12 +20,14 @@
             <a data-nav href="security.html">Sicherheit</a>
         </nav>
 
-        <button class="theme-button" data-theme-button
+        <button class="theme-button"
+                data-theme-button
                 type="button">☾</button>
     </div>
 </header>
 
 <main id="privateContent" class="container hidden">
+
     <section class="card">
         <h1>Sicherheit</h1>
 
@@ -39,9 +41,56 @@
             <strong id="mfaState">...</strong>
         </p>
 
-        <button id="verifyEmail" class="secondary" type="button">
+        <button id="verifyEmail"
+                class="secondary"
+                type="button">
             E-Mail bestätigen
         </button>
+    </section>
+
+    <section class="card">
+        <h2>Passwort ändern</h2>
+
+        <form id="passwordForm">
+            <label for="oldPassword">
+                Aktuelles Passwort
+            </label>
+
+            <input
+                id="oldPassword"
+                type="password"
+                autocomplete="current-password"
+                required
+            >
+
+            <label for="newPassword">
+                Neues Passwort
+            </label>
+
+            <input
+                id="newPassword"
+                type="password"
+                autocomplete="new-password"
+                minlength="8"
+                required
+            >
+
+            <label for="confirmPassword">
+                Passwort wiederholen
+            </label>
+
+            <input
+                id="confirmPassword"
+                type="password"
+                autocomplete="new-password"
+                minlength="8"
+                required
+            >
+
+            <button type="submit">
+                Passwort ändern
+            </button>
+        </form>
     </section>
 
     <section class="card">
@@ -52,17 +101,37 @@
         </button>
 
         <div id="totpSetup" class="hidden">
-            <label for="totpSecret">Einrichtungsschlüssel</label>
+
+            <h3>QR-Code scannen</h3>
+
+            <img
+                id="totpQR"
+                alt="QR-Code für Authenticator"
+                width="240"
+                height="240"
+                class="hidden"
+                style="max-width:100%;background:white;padding:12px;border-radius:12px"
+            >
+
+            <label for="totpSecret">
+                Manueller Einrichtungsschlüssel
+            </label>
+
             <input id="totpSecret" readonly>
 
             <form id="verifyTotpForm">
-                <label for="totpCode">Sechsstelliger Code</label>
-                <input id="totpCode"
-                       inputmode="numeric"
-                       autocomplete="one-time-code"
-                       maxlength="6"
-                       pattern="[0-9]{6}"
-                       required>
+                <label for="totpCode">
+                    Sechsstelliger Code
+                </label>
+
+                <input
+                    id="totpCode"
+                    inputmode="numeric"
+                    autocomplete="one-time-code"
+                    maxlength="6"
+                    pattern="[0-9]{6}"
+                    required
+                >
 
                 <button type="submit">
                     Bestätigen
@@ -74,7 +143,8 @@
     <section class="card">
         <h2>Zwei-Faktor-Authentifizierung</h2>
 
-        <button id="generateCodes" class="secondary"
+        <button id="generateCodes"
+                class="secondary"
                 type="button">
             Wiederherstellungscodes erstellen
         </button>
@@ -82,11 +152,12 @@
         <div id="recoveryArea" class="hidden">
             <div class="warning">
                 Speichere diese Codes sicher.
-                Jeder Code kann nur einmal verwendet werden.
             </div>
 
-            <pre id="recoveryCodes"
-                 style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
+            <pre
+                id="recoveryCodes"
+                style="white-space:pre-wrap;overflow-wrap:anywhere"
+            ></pre>
 
             <button id="confirmCodes" type="button">
                 Codes sicher gespeichert
@@ -94,7 +165,9 @@
         </div>
 
         <div class="row">
-            <button id="enableMfa" type="button" disabled>
+            <button id="enableMfa"
+                    type="button"
+                    disabled>
                 2FA aktivieren
             </button>
 
@@ -110,7 +183,7 @@
         <h2>Passkeys</h2>
 
         <a class="button secondary"
-           href="paskeys_managment.html">
+           href="verification.html">
             Passkeys verwalten
         </a>
     </section>
@@ -177,6 +250,38 @@ const $ = id => document.getElementById(id);
         }
     });
 
+    $("passwordForm").addEventListener("submit", async event => {
+        event.preventDefault();
+
+        const button = event.submitter;
+        button.disabled = true;
+
+        try {
+            const oldPassword = $("oldPassword").value;
+            const password = $("newPassword").value;
+            const confirm = $("confirmPassword").value;
+
+            if (password !== confirm) {
+                throw new Error(
+                    "Die neuen Passwörter stimmen nicht überein."
+                );
+            }
+
+            await Nexoral.changePassword(
+                oldPassword,
+                password
+            );
+
+            event.target.reset();
+
+            Nexoral.status("Passwort erfolgreich geändert!");
+        } catch (error) {
+            Nexoral.status(Nexoral.message(error), true);
+        } finally {
+            button.disabled = false;
+        }
+    });
+
     $("setupTotp").addEventListener("click", async () => {
         const button = $("setupTotp");
         button.disabled = true;
@@ -187,9 +292,23 @@ const $ = id => document.getElementById(id);
             });
 
             $("totpSecret").value = result.secret;
+
+            const avatars = new Appwrite.Avatars(
+                Nexoral.init().client
+            );
+
+            const qr = avatars.getQR({
+                text: result.uri,
+                size: 300,
+                margin: 2,
+                download: false
+            });
+
+            $("totpQR").src = qr.toString();
+            $("totpQR").classList.remove("hidden");
             $("totpSetup").classList.remove("hidden");
 
-            Nexoral.status("Schlüssel in Authenticator-App eingeben.");
+            Nexoral.status("Authenticator verbinden.");
         } catch (error) {
             Nexoral.status(Nexoral.message(error), true);
             button.disabled = false;
@@ -209,6 +328,8 @@ const $ = id => document.getElementById(id);
             });
 
             $("totpSecret").value = "";
+            $("totpQR").removeAttribute("src");
+            $("totpQR").classList.add("hidden");
             $("totpSetup").classList.add("hidden");
 
             Nexoral.status("Authenticator bestätigt!");
