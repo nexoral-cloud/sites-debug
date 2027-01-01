@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Passkeys | Nexoral Cloud</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style_warn.css">
+</head>
+<body>
+
+<header>
+    <div class="logo">☁ Nexoral Cloud</div>
+
+    <nav>
+        <a href="security.html">Zurück zur Sicherheit</a>
+    </nav>
+</header>
+
+<main id="privateContent" class="hidden">
+    <section class="card">
+        <h1>Passkey-Verwaltung</h1>
+
+        <div class="info">
+            <p>
+                Hier kannst du später deine Passkeys
+                hinzufügen, anzeigen und entfernen.
+            </p>
+        </div>
+
+        <div class="warning">
+            <p>
+                Die Passkey-Verwaltung wird in einer
+                späteren Version aktiviert.
+            </p>
+        </div>
+
+        <p>
+            Aktuell kannst du dich weiterhin
+            mit E-Mail und Passwort anmelden.
+        </p>
+    </section>
+</main>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
+<script src="auth.js"></script>
+
+<script>
+(async () => {
+    const user = await Nexoral.requireUser();
+
+    if (!user) return;
+
+    document.getElementById("privateContent")
+        .classList.remove("hidden");
+})();
+</script>
+
+</body>
+</html>
