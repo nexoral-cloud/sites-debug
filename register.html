@@ -8,7 +8,15 @@
 </head>
 <body>
 
-<main>
+<header class="topbar">
+    <div class="topbar-inner">
+        <a class="brand" href="index.html">☁ Nexoral Cloud</a>
+        <button class="theme-button" data-theme-button
+                type="button">☾</button>
+    </div>
+</header>
+
+<main class="container">
     <section class="card auth-card">
         <h1>Konto erstellen</h1>
 
@@ -30,15 +38,16 @@
                    minlength="8"
                    autocomplete="new-password" required>
 
-            <button type="submit">Konto erstellen</button>
+            <button type="submit">Registrieren</button>
         </form>
 
         <p id="status" class="status" role="status"></p>
 
-        <a href="login.html">Bereits registriert?</a>
+        <p><a href="login.html">Bereits ein Konto?</a></p>
     </section>
 </main>
 
+<script src="style.js"></script>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
 <script src="auth.js"></script>
@@ -48,17 +57,17 @@ document.getElementById("registerForm")
 .addEventListener("submit", async event => {
     event.preventDefault();
 
-    const button = event.target.querySelector("button");
+    const button = event.submitter;
     button.disabled = true;
 
-    const name = document.getElementById("name").value.trim();
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
-    const confirm = document.getElementById("confirm").value;
-
     try {
+        const name = document.getElementById("name").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+        const confirm = document.getElementById("confirm").value;
+
         if (password !== confirm) {
-            throw new Error("Die Passwörter stimmen nicht überein.");
+            throw new Error("Passwörter stimmen nicht überein.");
         }
 
         await Nexoral.register(name, email, password);
