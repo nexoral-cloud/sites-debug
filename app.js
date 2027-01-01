@@ -8,49 +8,45 @@
     document.getElementById("privateContent")
         .classList.remove("hidden");
 
-    document.getElementById("username").textContent =
-        user.name || user.email;
-
-    Nexoral.bindLogout();
-
     const { storage } = Nexoral.init();
     const bucketId = CONFIG.bucketId;
 
+    const input = document.getElementById("fileInput");
     const list = document.getElementById("fileList");
     const uploadStatus = document.getElementById("uploadStatus");
 
-    if (!user.emailVerification) {
-        document.getElementById("verifyWarning")
-            .classList.remove("hidden");
-    }
+    document.getElementById("chooseFiles")
+        .addEventListener("click", () => input.click());
 
-    document.getElementById("verifyButton")
-    .addEventListener("click", async () => {
-        try {
-            await Nexoral.sendVerification();
-            Nexoral.status("Bestätigungs-E-Mail versendet.");
-        } catch (error) {
-            Nexoral.status(Nexoral.message(error), true);
-        }
+    input.addEventListener("change", () => {
+        const count = input.files.length;
+
+        document.getElementById("selectedFiles").textContent =
+            count === 0
+                ? ""
+                : `${count} Datei(en) ausgewählt`;
     });
 
     function formatBytes(bytes) {
-        if (!Number.isFinite(bytes) || bytes < 0) return "?";
+        if (!Number.isFinite(bytes) || bytes < 0) {
+            return "?";
+        }
 
-        if (bytes < 1024) return bytes + " B";
+        if (bytes < 1024) {
+            return bytes + " B";
+        }
 
-        return (bytes / 1024 / 1024).toFixed(2) + " MB";
+        return (bytes / 1048576).toFixed(2) + " MB";
     }
 
     async function refreshFiles() {
         list.replaceChildren();
 
-        if (!bucketId) {
-            Nexoral.status("Bucket-ID fehlt.", true);
-            return;
-        }
-
         try {
+            if (!bucketId) {
+                throw new Error("Bucket-ID fehlt.");
+            }
+
             const result = await storage.listFiles({
                 bucketId,
                 queries: [
@@ -60,7 +56,7 @@
 
             if (result.files.length === 0) {
                 const item = document.createElement("li");
-                item.textContent = "Noch keine Dateien vorhanden.";
+                item.textContent = "Keine Dateien vorhanden.";
                 list.appendChild(item);
                 return;
             }
@@ -71,18 +67,11 @@
                 const name = document.createElement("strong");
                 name.textContent = file.name;
 
-                const details = document.createElement("p");
-                details.textContent =
-                    formatBytes(file.sizeOriginal);
+                const size = document.createElement("p");
+                size.textContent = formatBytes(file.sizeOriginal);
 
-                item.append(name, details);
+                item.append(name, size);
                 list.appendChild(item);
-            }
-
-            if (result.total > result.files.length) {
-                Nexoral.status(
-                    "Es werden die ersten 100 Dateien angezeigt."
-                );
             }
         } catch (error) {
             Nexoral.status(Nexoral.message(error), true);
@@ -90,59 +79,62 @@
     }
 
     document.getElementById("refreshButton")
-    .addEventListener("click", refreshFiles);
+        .addEventListener("click", refreshFiles);
 
     document.getElementById("uploadButton")
-    .addEventListener("click", async () => {
-        const input = document.getElementById("fileInput");
-        const files = Array.from(input.files);
+        .addEventListener("click", async () => {
+            const files = Array.from(input.files);
+            const button = document.getElementById("uploadButton");
 
-        if (!files.length) {
-            uploadStatus.textContent = "Bitte Datei auswählen.";
-            return;
-        }
-
-        const button = document.getElementById("uploadButton");
-        button.disabled = true;
-
-        let completed = 0;
-
-        try {
-            for (const file of files) {
+            if (!files.length) {
                 uploadStatus.textContent =
-                    `Lade ${file.name} hoch ...`;
-
-                await storage.createFile({
-                    bucketId,
-                    fileId: Appwrite.ID.unique(),
-                    file,
-                    permissions: [
-                        Appwrite.Permission.read(
-                            Appwrite.Role.user(user.$id)
-                        ),
-                        Appwrite.Permission.delete(
-                            Appwrite.Role.user(user.$id)
-                        )
-                    ]
-                });
-
-                completed++;
+                    "Bitte zuerst Dateien auswählen.";
+                return;
             }
 
-            uploadStatus.textContent =
-                `${completed} Datei(en) hochgeladen!`;
+            button.disabled = true;
 
-            input.value = "";
+            let completed = 0;
 
-            await refreshFiles();
-        } catch (error) {
-            uploadStatus.textContent =
-                `${completed} Datei(en) erfolgreich. Fehler: ` +
-                Nexoral.message(error);
-        } finally {
-            button.disabled = false;
-        }
-    });
+            try {
+                for (const file of files) {
+                    uploadStatus.textContent =
+                        `Lade ${file.name} hoch ...`;
+
+                    await storage.createFile({
+                        bucketId,
+                        fileId: Appwrite.ID.unique(),
+                        file,
+                        permissions: [
+                            Appwrite.Permission.read(
+                                Appwrite.Role.user(user.$id)
+                            ),
+                            Appwrite.Permission.delete(
+                                Appwrite.Role.user(user.$id)
+                            )
+                        ]
+                    });
+
+                    completed++;
+                }
+
+                uploadStatus.textContent =
+                    `${completed} Datei(en) hochgeladen!`;
+
+                input.value = "";
+
+                document.getElementById("selectedFiles")
+                    .textContent = "";
+
+                await refreshFiles();
+            } catch (error) {
+                uploadStatus.textContent =
+                    `${completed} Datei(en) erfolgreich. ` +
+                    Nexoral.message(error);
+            } finally {
+                button.disabled = false;
+            }
+        });
 
     await refreshFiles();
 })();
