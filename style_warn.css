@@ -1,0 +1,24 @@
+.warning {
+    background: #3a2c16;
+    border: 1px solid #a77b28;
+    color: #ffe1a0;
+    padding: 16px;
+    border-radius: 10px;
+    margin: 15px 0;
+}
+
+.warning p {
+    color: inherit;
+}
+
+.info {
+    background: #142b46;
+    border: 1px solid #315d91;
+    padding: 16px;
+    border-radius: 10px;
+    margin: 15px 0;
+}
+
+.info p {
+    color: #c7dcff;
+}
