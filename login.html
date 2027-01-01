@@ -8,63 +8,234 @@
 </head>
 <body>
 
-<main>
+<header class="topbar">
+    <div class="topbar-inner">
+        <a class="brand" href="index.html">☁ Nexoral Cloud</a>
+        <button class="theme-button" data-theme-button
+                type="button" aria-label="Design wechseln">☾</button>
+    </div>
+</header>
+
+<main class="container">
     <section class="card auth-card">
-        <h1>☁ Nexoral Cloud</h1>
-        <h2>Anmelden</h2>
+        <h1>Anmelden</h1>
 
-        <form id="loginForm">
-            <label for="email">E-Mail</label>
-            <input id="email" type="email"
-                   autocomplete="email" required>
+        <div id="loginArea">
+            <form id="loginForm">
+                <label for="email">E-Mail</label>
+                <input id="email" type="email"
+                       autocomplete="email" required>
 
-            <label for="password">Passwort</label>
-            <input id="password" type="password"
-                   autocomplete="current-password" required>
+                <label for="password">Passwort</label>
+                <input id="password" type="password"
+                       autocomplete="current-password" required>
 
-            <button type="submit">Anmelden</button>
-        </form>
+                <button type="submit">Anmelden</button>
+            </form>
+
+            <button id="passkeyLogin" class="secondary"
+                    type="button">
+                Mit Passkey anmelden
+            </button>
+
+            <p><a href="forgot.html">Passwort vergessen?</a></p>
+            <p><a href="register.html">Registrieren</a></p>
+        </div>
+
+        <div id="mfaArea" class="hidden">
+            <h2>2FA-Bestätigung</h2>
+
+            <label for="factor">Methode</label>
+            <select id="factor"></select>
+
+            <button id="startMfa" type="button">
+                Code anfordern
+            </button>
+
+            <form id="mfaForm" class="hidden">
+                <label for="otp">Bestätigungscode</label>
+                <input id="otp"
+                       autocomplete="one-time-code"
+                       required>
+
+                <button type="submit">Bestätigen</button>
+            </form>
+        </div>
 
         <p id="status" class="status" role="status"></p>
-
-        <p>
-            <a href="forgot.html">Passwort vergessen?</a>
-        </p>
-
-        <p>
-            Noch kein Konto?
-            <a href="register.html">Registrieren</a>
-        </p>
-
-        <a href="index.html">Zurück</a>
     </section>
 </main>
 
+<script src="style.js"></script>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
 <script src="auth.js"></script>
 
 <script>
-document.getElementById("loginForm")
-.addEventListener("submit", async event => {
+"use strict";
+
+const $ = id => document.getElementById(id);
+const account = Nexoral.init().account;
+
+let challengeId = null;
+
+async function showMfa() {
+    $("loginArea").classList.add("hidden");
+    $("mfaArea").classList.remove("hidden");
+
+    try {
+        const factors = await account.listMfaFactors();
+        const select = $("factor");
+
+        select.replaceChildren();
+
+        if (factors.totp) {
+            select.add(new Option("Authenticator-App", "totp"));
+        }
+
+        if (factors.email) {
+            select.add(new Option("E-Mail-Code", "email"));
+        }
+
+        select.add(
+            new Option("Wiederherstellungscode", "recoverycode")
+        );
+
+        Nexoral.status("Zweiten Faktor bestätigen.");
+    } catch (error) {
+        Nexoral.status(Nexoral.message(error), true);
+    }
+}
+
+async function finishLogin() {
+    try {
+        await account.get();
+        location.replace("home.html");
+    } catch (error) {
+        if (error.type === "user_more_factors_required") {
+            await showMfa();
+        } else {
+            throw error;
+        }
+    }
+}
+
+$("loginForm").addEventListener("submit", async event => {
     event.preventDefault();
 
-    const button = event.target.querySelector("button");
+    const button = event.submitter;
     button.disabled = true;
 
     try {
-        const email = document.getElementById("email").value.trim();
-        const password = document.getElementById("password").value;
+        await Nexoral.login(
+            $("email").value.trim(),
+            $("password").value
+        );
 
-        await Nexoral.login(email, password);
-
-        location.replace("home.html");
+        await finishLogin();
     } catch (error) {
         Nexoral.status(Nexoral.message(error), true);
     } finally {
         button.disabled = false;
     }
 });
+
+$("passkeyLogin").addEventListener("click", async () => {
+    const button = $("passkeyLogin");
+    button.disabled = true;
+
+    try {
+        if (!window.PublicKeyCredential ||
+            !PublicKeyCredential.parseRequestOptionsFromJSON) {
+            throw new Error("Passkeys werden nicht unterstützt.");
+        }
+
+        const challenge = await account.createPasskeyToken();
+
+        const credential = await navigator.credentials.get({
+            publicKey:
+                PublicKeyCredential.parseRequestOptionsFromJSON(
+                    challenge.publicKey
+                )
+        });
+
+        if (!credential) {
+            throw new Error("Passkey-Anmeldung abgebrochen.");
+        }
+
+        const token = await account.updatePasskeyToken({
+            challengeId: challenge.$id,
+            credential: credential.toJSON()
+        });
+
+        await account.createSession({
+            userId: token.userId,
+            secret: token.secret
+        });
+
+        await finishLogin();
+    } catch (error) {
+        Nexoral.status(Nexoral.message(error), true);
+    } finally {
+        button.disabled = false;
+    }
+});
+
+$("startMfa").addEventListener("click", async () => {
+    const button = $("startMfa");
+    button.disabled = true;
+
+    try {
+        const challenge = await account.createMfaChallenge({
+            factor: $("factor").value
+        });
+
+        challengeId = challenge.$id;
+
+        $("mfaForm").classList.remove("hidden");
+
+        Nexoral.status("Bitte Bestätigungscode eingeben.");
+    } catch (error) {
+        Nexoral.status(Nexoral.message(error), true);
+    } finally {
+        button.disabled = false;
+    }
+});
+
+$("mfaForm").addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const button = event.submitter;
+    button.disabled = true;
+
+    try {
+        if (!challengeId) {
+            throw new Error("Keine aktive Bestätigung.");
+        }
+
+        await account.updateMfaChallenge({
+            challengeId,
+            otp: $("otp").value.trim()
+        });
+
+        await finishLogin();
+    } catch (error) {
+        Nexoral.status(Nexoral.message(error), true);
+    } finally {
+        button.disabled = false;
+    }
+});
+
+(async () => {
+    try {
+        await account.get();
+        location.replace("home.html");
+    } catch (error) {
+        if (error.type === "user_more_factors_required") {
+            await showMfa();
+        }
+    }
+})();
 </script>
 
 </body>
