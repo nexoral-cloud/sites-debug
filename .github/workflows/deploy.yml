@@ -97,9 +97,9 @@ jobs:
           ]
 
           for name in required:
-              if not configraise SystemExit(
-                      f"Missing configuration: {name}"
-                  )
+              if not config[name]:
+                  raise SystemExit(
+                      f"Missing configuration  )
 
           Path("public/config.js").write_text(
               "window.NEXORAL_CONFIG = " +
