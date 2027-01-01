@@ -5,55 +5,200 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Passkeys | Nexoral Cloud</title>
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="style_warn.css">
 </head>
 <body>
 
-<header>
-    <div class="logo">☁ Nexoral Cloud</div>
+<header class="topbar">
+    <div class="topbar-inner">
+        <div class="brand">☁ Nexoral Cloud</div>
 
-    <nav>
-        <a href="security.html">Zurück zur Sicherheit</a>
-    </nav>
+        <nav class="navbar" aria-label="Hauptnavigation">
+            <a href="home.html">Home</a>
+            <a href="cloud.html">Cloud</a>
+            <a href="settings.html">Einstellungen</a>
+            <a class="active" href="security.html">Sicherheit</a>
+        </nav>
+
+        <button class="theme-button" data-theme-button
+                type="button">☾</button>
+    </div>
 </header>
 
-<main id="privateContent" class="hidden">
+<main id="privateContent" class="container hidden">
     <section class="card">
-        <h1>Passkey-Verwaltung</h1>
+        <h1>Passkeys</h1>
 
-        <div class="info">
-            <p>
-                Hier kannst du später deine Passkeys
-                hinzufügen, anzeigen und entfernen.
-            </p>
-        </div>
+        <label for="passkeyName">Passkey-Name</label>
+        <input id="passkeyName"
+               maxlength="100"
+               placeholder="Mein Windows-PC">
 
-        <div class="warning">
-            <p>
-                Die Passkey-Verwaltung wird in einer
-                späteren Version aktiviert.
-            </p>
-        </div>
+        <button id="createPasskey" type="button">
+            + Passkey hinzufügen
+        </button>
 
-        <p>
-            Aktuell kannst du dich weiterhin
-            mit E-Mail und Passwort anmelden.
-        </p>
+        <p id="status" class="status" role="status"></p>
+    </section>
+
+    <section class="card">
+        <h2>Gespeicherte Passkeys</h2>
+
+        <button id="refresh" class="secondary" type="button">
+            Aktualisieren
+        </button>
+
+        <ul id="passkeyList" class="file-list"></ul>
     </section>
 </main>
 
+<script src="style.js"></script>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
 <script src="auth.js"></script>
 
 <script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+
 (async () => {
     const user = await Nexoral.requireUser();
 
     if (!user) return;
 
-    document.getElementById("privateContent")
-        .classList.remove("hidden");
+    $("privateContent").classList.remove("hidden");
+
+    const account = Nexoral.init().account;
+
+    async function refresh() {
+        const list = $("passkeyList");
+        list.replaceChildren();
+
+        try {
+            const result = await account.listPasskeys();
+
+            if (!result.passkeys.length) {
+                const item = document.createElement("li");
+                item.textContent = "Keine Passkeys vorhanden.";
+                list.appendChild(item);
+                return;
+            }
+
+            for (const passkey of result.passkeys) {
+                const item = document.createElement("li");
+
+                const title = document.createElement("strong");
+                title.textContent = passkey.name || "Passkey";
+
+                const actions = document.createElement("div");
+                actions.className = "row";
+
+                const rename = document.createElement("button");
+                rename.type = "button";
+                rename.className = "secondary";
+                rename.textContent = "Umbenennen";
+
+                rename.addEventListener("click", async () => {
+                    const name = prompt(
+                        "Neuer Name:",
+                        passkey.name || ""
+                    );
+
+                    if (name === null || !name.trim()) return;
+
+                    try {
+                        await account.updatePasskey({
+                            passkeyId: passkey.$id,
+                            name: name.trim()
+                        });
+
+                        await refresh();
+                    } catch (error) {
+                        Nexoral.status(Nexoral.message(error), true);
+                    }
+                });
+
+                const remove = document.createElement("button");
+                remove.type = "button";
+                remove.className = "danger";
+                remove.textContent = "Löschen";
+
+                remove.addEventListener("click", async () => {
+                    if (!confirm("Passkey wirklich löschen?")) return;
+
+                    try {
+                        await account.deletePasskey({
+                            passkeyId: passkey.$id
+                        });
+
+                        await refresh();
+                    } catch (error) {
+                        Nexoral.status(Nexoral.message(error), true);
+                    }
+                });
+
+                actions.append(rename, remove);
+                item.append(title, actions);
+                list.appendChild(item);
+            }
+        } catch (error) {
+            Nexoral.status(Nexoral.message(error), true);
+        }
+    }
+
+    $("createPasskey").addEventListener("click", async () => {
+        const button = $("createPasskey");
+        button.disabled = true;
+
+        try {
+            if (!window.PublicKeyCredential ||
+                !PublicKeyCredential.parseCreationOptionsFromJSON) {
+                throw new Error(
+                    "Dieser Browser unterstützt Passkeys nicht vollständig."
+                );
+            }
+
+            const name = $("passkeyName").value.trim();
+
+            if (!name) {
+                throw new Error("Bitte einen Namen eingeben.");
+            }
+
+            const challenge = await account.createPasskey({
+                name
+            });
+
+            const credential = await navigator.credentials.create({
+                publicKey:
+                    PublicKeyCredential.parseCreationOptionsFromJSON(
+                        challenge.publicKey
+                    )
+            });
+
+            if (!credential) {
+                throw new Error("Passkey-Erstellung abgebrochen.");
+            }
+
+            await account.updatePasskeyVerification({
+                passkeyId: challenge.passkeyId,
+                credential: credential.toJSON()
+            });
+
+            $("passkeyName").value = "";
+
+            Nexoral.status("Passkey erstellt!");
+
+            await refresh();
+        } catch (error) {
+            Nexoral.status(Nexoral.message(error), true);
+        } finally {
+            button.disabled = false;
+        }
+    });
+
+    $("refresh").addEventListener("click", refresh);
+
+    await refresh();
 })();
 </script>
 
