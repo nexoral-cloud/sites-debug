@@ -1,13 +1,29 @@
 :root {
+    font-family: "Segoe UI", Arial, sans-serif;
+    --bg: #f4f6fb;
+    --surface: #ffffff;
+    --surface2: #edf1f9;
+    --text: #19243a;
+    --muted: #68768d;
+    --border: #dce3ee;
+    --accent: #5278f7;
+    --accent-hover: #3e62dd;
+    --danger: #d94a60;
+    --shadow: 0 12px 35px rgba(24, 41, 76, .07);
+}
+
+:root[data-theme="dark"] {
     color-scheme: dark;
-    --bg: #080d19;
-    --card: #151d30;
-    --input: #0d1525;
-    --border: #29364d;
-    --text: #edf3ff;
-    --muted: #a6b5cc;
-    --accent: #5d8cff;
-    --accent2: #795dff;
+    --bg: #0b1220;
+    --surface: #172235;
+    --surface2: #202e45;
+    --text: #f0f4ff;
+    --muted: #a0aec5;
+    --border: #33435c;
+    --accent: #7194ff;
+    --accent-hover: #5878e5;
+    --danger: #e65a73;
+    --shadow: 0 12px 35px rgba(0, 0, 0, .2);
 }
 
 * {
@@ -17,17 +33,25 @@
 body {
     margin: 0;
     min-height: 100vh;
-    background: radial-gradient(
-        circle at top,
-        #172b52,
-        var(--bg) 65%
-    );
+    background: var(--bg);
     color: var(--text);
-    font-family: Arial, sans-serif;
+}
+
+button, input, select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
 }
 
 a {
-    color: #9cbaff;
+    color: var(--accent);
     text-decoration: none;
 }
 
@@ -35,133 +59,198 @@ a:hover {
     text-decoration: underline;
 }
 
-header {
-    padding: 20px;
+.topbar {
+    background: var(--surface);
     border-bottom: 1px solid var(--border);
-    background: #101827;
+    padding: 15px 5%;
+}
+
+.topbar-inner {
+    max-width: 1200px;
+    margin: auto;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 15px;
-    flex-wrap: wrap;
-}
-
-.logo {
-    font-size: 23px;
-    font-weight: bold;
-    color: white;
-}
-
-nav {
-    display: flex;
-    flex-wrap: wrap;
     gap: 16px;
+    flex-wrap: wrap;
 }
 
-main {
-    width: min(100% - 32px, 1000px);
-    margin: 50px auto;
+.brand {
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.navbar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--surface2);
+    padding: 5px;
+    border-radius: 14px;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.navbar a {
+    display: block;
+    padding: 12px 15px;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 14px;
+    white-space: nowrap;
+    border-radius: 9px;
+    position: relative;
+}
+
+.navbar a:hover {
+    color: var(--text);
+    text-decoration: none;
+}
+
+.navbar a.active {
+    background: var(--surface);
+    color: var(--accent);
+}
+
+.navbar a.active::after {
+    content: "";
+    position: absolute;
+    bottom: 3px;
+    left: 20%;
+    width: 60%;
+    height: 3px;
+    background: var(--accent);
+    border-radius: 10px;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 0 20px;
 }
 
 .card {
-    background: var(--card);
+    background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 18px;
     padding: 28px;
-    margin: 20px 0;
-    box-shadow: 0 15px 35px #0003;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
 }
 
-.auth-card {
-    max-width: 460px;
-    margin: 65px auto;
-}
-
-h1, h2, h3 {
+.card h1,
+.card h2,
+.card h3 {
     margin-top: 0;
 }
 
 p {
-    line-height: 1.6;
     color: var(--muted);
+    line-height: 1.6;
+}
+
+input, select {
+    width: 100%;
+    padding: 13px;
+    margin: 7px 0 14px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text);
+    border-radius: 10px;
+}
+
+input:focus, select:focus {
+    outline: 2px solid var(--accent);
 }
 
 label {
     display: block;
-    margin: 15px 0 7px;
-}
-
-input {
-    width: 100%;
-    padding: 13px;
-    border-radius: 9px;
-    border: 1px solid var(--border);
-    background: var(--input);
-    color: white;
-    font-size: 15px;
-}
-
-input:focus {
-    outline: 2px solid var(--accent);
+    font-weight: 600;
+    margin-top: 10px;
 }
 
 button, .button {
-    display: inline-block;
-    padding: 12px 20px;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 19px;
     background: var(--accent);
     color: white;
-    border: none;
-    border-radius: 9px;
-    cursor: pointer;
-    font-size: 15px;
-    margin-top: 15px;
+    border: 0;
+    border-radius: 10px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background .15s;
 }
 
 button:hover, .button:hover {
-    background: var(--accent2);
+    background: var(--accent-hover);
+    color: white;
     text-decoration: none;
 }
 
-button:disabled {
-    opacity: .6;
-    cursor: wait;
+.secondary {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
 }
 
-.secondary {
-    background: #303d56;
+.secondary:hover {
+    background: var(--border);
+    color: var(--text);
 }
 
 .danger {
-    background: #a52d46;
+    background: var(--danger);
+}
+
+.theme-button {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    min-width: 44px;
+    min-height: 44px;
+}
+
+.theme-button:hover {
+    background: var(--border);
+    color: var(--text);
+}
+
+.auth-card {
+    max-width: 460px;
+    margin: 60px auto;
+}
+
+.center {
+    text-align: center;
 }
 
 .row {
     display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.hidden {
+    display: none !important;
 }
 
 .status {
     min-height: 24px;
     margin-top: 15px;
     white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }
 
 .success {
-    color: #72e8a7;
+    color: #20a46b;
 }
 
 .error {
-    color: #ff8b9c;
-}
-
-.muted {
-    color: var(--muted);
-}
-
-.hidden {
-    display: none !important;
+    color: var(--danger);
 }
 
 .file-list {
@@ -170,19 +259,44 @@ button:disabled {
 }
 
 .file-list li {
-    padding: 14px;
-    margin: 8px 0;
-    background: var(--input);
-    border-radius: 9px;
+    background: var(--surface2);
+    border-radius: 12px;
+    padding: 16px;
+    margin: 10px 0;
     overflow-wrap: anywhere;
 }
 
-@media(max-width: 600px) {
-    main {
+.upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: 16px;
+    padding: 35px 20px;
+    text-align: center;
+    background: var(--surface2);
+}
+
+.upload-zone:hover {
+    border-color: var(--accent);
+}
+
+.upload-zone input {
+    display: none;
+}
+
+.upload-button {
+    font-size: 16px;
+    padding: 15px 25px;
+}
+
+@media (max-width: 600px) {
+    .container {
         margin: 20px auto;
     }
 
     .card {
         padding: 20px;
+    }
+
+    .navbar {
+        width: 100%;
     }
 }
