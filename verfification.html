@@ -1,18 +1,18 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Identität bestätigen | Nexoral Cloud</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Identität bestätigen | Nexoral Cloud</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <header class="topbar">
     <div class="topbar-inner">
-        <a class="brand" href="index.html">☁ Nexoral Cloud</a>
-        <button class="theme-button" data-theme-button
-                type="button">☾</button>
+        <a class="brand" href="security.html">☁ Nexoral Cloud</a>
+        <button class="theme-button"
+                data-theme-button type="button">☾</button>
     </div>
 </header>
 
@@ -20,29 +20,16 @@
     <section class="card auth-card">
         <h1>Identität bestätigen</h1>
 
-        <form id="form">
-            <label for="password">Neues Passwort</label>
-            <input id="password"
-                   type="password"
-                   minlength="8"
-                   autocomplete="new-password"
-                   required>
+        <p>
+            Für die Passkey-Verwaltung ist eine
+            aktuelle Anmeldung erforderlich.
+        </p>
 
-            <label for="confirm">Passwort wiederholen</label>
-            <input id="confirm"
-                   type="password"
-                   minlength="8"
-                   autocomplete="new-password"
-                   required>
-
-            <button type="submit">
-                Passwort speichern
-            </button>
-        </form>
+        <button id="reauth" type="button">
+            Erneut anmelden
+        </button>
 
         <p id="status" class="status" role="status"></p>
-
-        <a href="login.html">Zur Anmeldung</a>
     </section>
 </main>
 
@@ -52,50 +39,23 @@
 <script src="auth.js"></script>
 
 <script>
-const params = new URLSearchParams(location.search);
+"use strict";
 
-const userId = params.get("userId");
-const secret = params.get("secret");
-
-history.replaceState({}, "", location.pathname);
-
-if (!userId || !secret) {
-    document.getElementById("form").classList.add("hidden");
-    Nexoral.status("Ungültiger Bestätigungslink.", true);
-}
-
-document.getElementById("form")
-.addEventListener("submit", async event => {
-    event.preventDefault();
-
-    const button = event.submitter;
+document.getElementById("reauth")
+.addEventListener("click", async () => {
+    const button = document.getElementById("reauth");
     button.disabled = true;
 
     try {
-        const password =
-            document.getElementById("password").value;
+        await Nexoral.init().account.deleteSession({
+            sessionId: "current"
+        });
 
-        const confirm =
-            document.getElementById("confirm").value;
-
-        if (password !== confirm) {
-            throw new Error("Passwörter stimmen nicht überein.");
-        }
-
-        await Nexoral.finishRecovery(
-            userId,
-            secret,
-            password
-        );
-
-        event.target.classList.add("hidden");
-
-        Nexoral.status(
-            "Passwort geändert. Du kannst dich jetzt anmelden."
+        location.replace(
+            "login.html?next=paskeys_managment.html"
         );
     } catch (error) {
         Nexoral.status(Nexoral.message(error), true);
-    } finally {
         button.disabled = false;
     }
 });
