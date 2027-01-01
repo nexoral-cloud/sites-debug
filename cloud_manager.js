@@ -2,311 +2,401 @@
 
 const CONFIG = window.NEXORAL_CONFIG;
 
-const fileList = document.getElementById("fileList");
-const uploadFile = document.getElementById("uploadFile");
+const client = new Appwrite.Client()
+    .setEndpoint(CONFIG.endpoint)
+    .setProject(CONFIG.projectId);
+
+const account = new Appwrite.Account(client);
+const storage = new Appwrite.Storage(client);
+const tables = new Appwrite.TablesDB(client);
+
+const fileInput = document.getElementById("fileInput");
+const selectButton = document.getElementById("selectButton");
 const uploadButton = document.getElementById("uploadButton");
+const selectedFiles = document.getElementById("selectedFiles");
 const uploadStatus = document.getElementById("uploadStatus");
+const dropZone = document.getElementById("dropZone");
 
-const previewPanel = document.getElementById("previewPanel");
-const previewTitle = document.getElementById("previewTitle");
-const previewContent = document.getElementById("previewContent");
+const managerList = document.getElementById("managerList");
+const queueList = document.getElementById("queueList");
 
-let client;
-let account;
-let storage;
+const progress = document.getElementById("progress");
+const progressBar = document.getElementById("progressBar");
+
+let filesToUpload = [];
 
 function formatSize(bytes) {
     const units = ["B", "KB", "MB", "GB"];
 
     let size = Number(bytes) || 0;
-    let unit = 0;
+    let index = 0;
 
-    while (size >= 1024 && unit < units.length - 1) {
+    while (size >= 1024 && index < units.length - 1) {
         size /= 1024;
-        unit++;
+        index++;
     }
 
-    return `${size.toFixed(unit === 0 ? 0 : 1)} ${units[unit]}`;
+    return `${size.toFixed(index ? 1 : 0)} ${units[index]}`;
 }
 
-function fileIcon(name) {
-    const extension = name.split(".").pop().toLowerCase();
+function getIcon(name) {
+    const ext = name.split(".").pop().toLowerCase();
 
-    if (["png", "jpg", "jpeg", "gif", "webp"].includes(extension)) {
+    if (["jpg", "jpeg", "png", "gif", "webp"].includes(ext)) {
         return "🖼️";
     }
 
-    if (extension === "pdf") {
-        return "📕";
-    }
+    if (ext === "pdf") return "📕";
 
-    if (["zip", "rar", "7z"].includes(extension)) {
+    if (["zip", "rar", "7z"].includes(ext)) {
         return "📦";
     }
 
-    if (["mp4", "webm", "mov"].includes(extension)) {
+    if (["mp4", "webm"].includes(ext)) {
         return "🎬";
-    }
-
-    if (["mp3", "wav", "ogg"].includes(extension)) {
-        return "🎵";
     }
 
     return "📄";
 }
 
-function showMessage(element, message, type = "") {
+function setMessage(element, message, error = false) {
     element.textContent = message;
-    element.className = `message ${type}`;
+    element.className = error ? "status error" : "status";
 }
 
-function makeButton(text, handler, className = "") {
+function showEmpty(element, text) {
+    element.replaceChildren();
+
+    const div = document.createElement("div");
+    div.className = "empty";
+    div.textContent = text;
+
+    element.appendChild(div);
+}
+
+function createButton(text, callback, secondary = false) {
     const button = document.createElement("button");
 
+    button.className = secondary
+        ? "btn btn-secondary"
+        : "btn";
+
     button.textContent = text;
-    button.className = className;
-    button.addEventListener("click", handler);
+    button.addEventListener("click", callback);
 
     return button;
 }
 
-async function initialize() {
-    try {
-        if (!CONFIG?.endpoint || !CONFIG?.projectId || !CONFIG?.bucketId) {
-            throw new Error("Appwrite-Konfiguration fehlt.");
-        }
-
-        client = new Appwrite.Client()
-            .setEndpoint(CONFIG.endpoint)
-            .setProject(CONFIG.projectId);
-
-        account = new Appwrite.Account(client);
-        storage = new Appwrite.Storage(client);
-
-        await account.get();
-
-        await loadFiles();
-
-    } catch (error) {
-        showMessage(
-            fileList,
-            `Fehler: ${error.message}`,
-            "error"
-        );
-    }
-}
-
-async function loadFiles() {
-    showMessage(fileList, "Dateien werden geladen ...");
-
-    try {
-        const allFiles = [];
-        let offset = 0;
-        const limit = 100;
-
-        while (true) {
-            const result = await storage.listFiles({
-                bucketId: CONFIG.bucketId,
-                queries: [
-                    Appwrite.Query.limit(limit),
-                    Appwrite.Query.offset(offset)
-                ]
-            });
-
-            allFiles.push(...result.files);
-
-            offset += result.files.length;
-
-            if (
-                result.files.length === 0 ||
-                offset >= result.total
-            ) {
-                break;
-            }
-        }
-
-        fileList.replaceChildren();
-
-        if (allFiles.length === 0) {
-            showMessage(
-                fileList,
-                "Keine Dateien in der Warteschlange."
-            );
-            return;
-        }
-
-        for (const file of allFiles) {
-            fileList.appendChild(createFileElement(file));
-        }
-
-    } catch (error) {
-        showMessage(
-            fileList,
-            `Dateien konnten nicht geladen werden: ${error.message}`,
-            "error"
-        );
-    }
-}
-
-function createFileElement(file) {
+function createFileRow(name, size, status, actions = []) {
     const row = document.createElement("div");
-    row.className = "file";
+    row.className = "file-row";
 
     const icon = document.createElement("div");
     icon.className = "file-icon";
-    icon.textContent = fileIcon(file.name);
+    icon.textContent = getIcon(name);
 
     const info = document.createElement("div");
     info.className = "file-info";
 
-    const name = document.createElement("div");
-    name.className = "file-name";
-    name.textContent = file.name;
+    const title = document.createElement("div");
+    title.className = "file-name";
+    title.textContent = name;
 
-    const details = document.createElement("div");
-    details.className = "file-details";
+    const meta = document.createElement("div");
+    meta.className = "file-meta";
+    meta.textContent = `${formatSize(size)} · ${status}`;
 
-    details.textContent =
-        `${formatSize(file.sizeOriginal)} · Warteschlange`;
+    info.append(title, meta);
 
-    info.append(name, details);
+    const actionBox = document.createElement("div");
+    actionBox.className = "file-actions";
 
-    const actions = document.createElement("div");
-    actions.className = "file-actions";
+    for (const action of actions) {
+        actionBox.appendChild(action);
+    }
 
-    const previewButton = makeButton(
-        "Anzeigen",
-        () => showPreview(file),
-        "secondary"
-    );
-
-    const downloadButton = makeButton(
-        "Herunterladen",
-        () => downloadFile(file)
-    );
-
-    actions.append(previewButton, downloadButton);
-
-    row.append(icon, info, actions);
+    row.append(icon, info, actionBox);
 
     return row;
 }
 
-function downloadFile(file) {
+// ========================================
+// THEME
+// ========================================
+
+const themeButton = document.getElementById("themeButton");
+
+function applyTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+
+    localStorage.setItem("nexoral-theme", theme);
+
+    themeButton.textContent =
+        theme === "dark" ? "☀️ Hell" : "🌙 Dunkel";
+}
+
+applyTheme(
+    localStorage.getItem("nexoral-theme") || "light"
+);
+
+themeButton.addEventListener("click", () => {
+    const current = document.documentElement.dataset.theme;
+
+    applyTheme(current === "dark" ? "light" : "dark");
+});
+
+// ========================================
+// UPLOAD
+// ========================================
+
+function updateSelectedFiles() {
+    if (filesToUpload.length === 0) {
+        selectedFiles.textContent =
+            "Noch keine Dateien ausgewählt";
+
+        uploadButton.disabled = true;
+        return;
+    }
+
+    selectedFiles.textContent =
+        filesToUpload.map(file => file.name).join(", ");
+
+    uploadButton.disabled = false;
+}
+
+selectButton.addEventListener("click", () => {
+    fileInput.click();
+});
+
+fileInput.addEventListener("change", () => {
+    filesToUpload = Array.from(fileInput.files);
+    updateSelectedFiles();
+});
+
+dropZone.addEventListener("dragover", event => {
+    event.preventDefault();
+    dropZone.classList.add("dragover");
+});
+
+dropZone.addEventListener("dragleave", () => {
+    dropZone.classList.remove("dragover");
+});
+
+dropZone.addEventListener("drop", event => {
+    event.preventDefault();
+
+    dropZone.classList.remove("dragover");
+
+    filesToUpload = Array.from(event.dataTransfer.files);
+    updateSelectedFiles();
+});
+
+uploadButton.addEventListener("click", async () => {
+    if (filesToUpload.length === 0) return;
+
+    uploadButton.disabled = true;
+    selectButton.disabled = true;
+
+    progress.style.display = "block";
+    progressBar.style.width = "0%";
+
+    let completed = 0;
+
     try {
-        const url = storage.getFileDownload({
-            bucketId: CONFIG.bucketId,
-            fileId: file.$id
-        });
+        for (const file of filesToUpload) {
+            setMessage(
+                uploadStatus,
+                `Lade hoch: ${file.name}`
+            );
 
-        const link = document.createElement("a");
+            await storage.createFile({
+                bucketId: CONFIG.bucketId,
+                fileId: Appwrite.ID.unique(),
+                file
+            });
 
-        link.href = url.toString();
-        link.download = file.name;
+            completed++;
 
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
+            const percent = Math.round(
+                completed / filesToUpload.length * 100
+            );
+
+            progressBar.style.width = percent + "%";
+        }
+
+        setMessage(
+            uploadStatus,
+            "Alle Dateien erfolgreich hochgeladen!"
+        );
+
+        filesToUpload = [];
+        fileInput.value = "";
+
+        updateSelectedFiles();
+
+        await loadQueue();
 
     } catch (error) {
-        alert(`Download fehlgeschlagen: ${error.message}`);
-    }
-}
-
-function showPreview(file) {
-    previewPanel.hidden = false;
-    previewTitle.textContent = file.name;
-    previewContent.replaceChildren();
-
-    const mime = file.mimeType || "";
-
-    if (mime.startsWith("image/")) {
-        const image = document.createElement("img");
-
-        image.className = "preview-image";
-        image.alt = file.name;
-
-        image.src = storage.getFileView({
-            bucketId: CONFIG.bucketId,
-            fileId: file.$id
-        }).toString();
-
-        previewContent.appendChild(image);
-
-    } else {
-        const message = document.createElement("p");
-        message.className = "message";
-
-        message.textContent =
-            "Für diesen Dateityp gibt es noch keine Vorschau. " +
-            "Du kannst die Datei herunterladen.";
-
-        previewContent.appendChild(message);
-    }
-
-    previewPanel.scrollIntoView({
-        behavior: "smooth"
-    });
-}
-
-async function uploadSelectedFile() {
-    const file = uploadFile.files[0];
-
-    if (!file) {
-        showMessage(
+        setMessage(
             uploadStatus,
-            "Bitte zuerst eine Datei auswählen.",
-            "error"
+            `Upload fehlgeschlagen: ${error.message}`,
+            true
+        );
+
+    } finally {
+        selectButton.disabled = false;
+        uploadButton.disabled = filesToUpload.length === 0;
+    }
+});
+
+// ========================================
+// WARTESCHLANGE
+// ========================================
+
+async function loadQueue() {
+    showEmpty(queueList, "Warteschlange wird geladen ...");
+
+    try {
+        const result = await storage.listFiles({
+            bucketId: CONFIG.bucketId,
+            queries: [
+                Appwrite.Query.limit(100)
+            ]
+        });
+
+        queueList.replaceChildren();
+
+        if (result.files.length === 0) {
+            showEmpty(queueList, "Warteschlange ist leer.");
+            return;
+        }
+
+        for (const file of result.files) {
+            const downloadButton = createButton(
+                "Herunterladen",
+                () => {
+                    const url = storage.getFileDownload({
+                        bucketId: CONFIG.bucketId,
+                        fileId: file.$id
+                    });
+
+                    window.open(url.toString(), "_blank");
+                }
+            );
+
+            const row = createFileRow(
+                file.name,
+                file.sizeOriginal,
+                "Wartet auf Mini-PC",
+                [downloadButton]
+            );
+
+            queueList.appendChild(row);
+        }
+
+    } catch (error) {
+        showEmpty(
+            queueList,
+            `Fehler: ${error.message}`
+        );
+    }
+}
+
+// ========================================
+// DATEIMANAGER
+// ========================================
+
+async function loadManager() {
+    showEmpty(managerList, "Dateien werden geladen ...");
+
+    if (!CONFIG.databaseId || !CONFIG.filesTable) {
+        showEmpty(
+            managerList,
+            "Dateikatalog ist noch nicht konfiguriert."
         );
         return;
     }
 
-    uploadButton.disabled = true;
-
-    showMessage(
-        uploadStatus,
-        `Lade ${file.name} hoch ...`
-    );
-
     try {
-        await storage.createFile({
-            bucketId: CONFIG.bucketId,
-            fileId: Appwrite.ID.unique(),
-            file: file
+        const result = await tables.listRows({
+            databaseId: CONFIG.databaseId,
+            tableId: CONFIG.filesTable,
+            queries: [
+                Appwrite.Query.limit(100)
+            ]
         });
 
-        showMessage(
-            uploadStatus,
-            "Datei erfolgreich hochgeladen!",
-            "success"
-        );
+        managerList.replaceChildren();
 
-        uploadFile.value = "";
+        if (result.rows.length === 0) {
+            showEmpty(
+                managerList,
+                "Noch keine gespeicherten Dateien."
+            );
+            return;
+        }
 
-        await loadFiles();
+        for (const file of result.rows) {
+            const downloadButton = createButton(
+                "Herunterladen",
+                () => {
+                    alert(
+                        "Diese Datei liegt auf dem Mini-PC. " +
+                        "Der sichere Download-Dienst fehlt noch."
+                    );
+                }
+            );
+
+            downloadButton.disabled = true;
+
+            const row = createFileRow(
+                file.name,
+                file.size,
+                file.status || "Gespeichert",
+                [downloadButton]
+            );
+
+            managerList.appendChild(row);
+        }
 
     } catch (error) {
-        showMessage(
-            uploadStatus,
-            `Upload fehlgeschlagen: ${error.message}`,
-            "error"
+        showEmpty(
+            managerList,
+            `Dateikatalog-Fehler: ${error.message}`
         );
-
-    } finally {
-        uploadButton.disabled = false;
     }
 }
 
-document.getElementById("refreshButton")
-    .addEventListener("click", loadFiles);
+// ========================================
+// START
+// ========================================
 
-document.getElementById("uploadButton")
-    .addEventListener("click", uploadSelectedFile);
+document.getElementById("refreshFiles")
+    .addEventListener("click", loadManager);
 
-document.getElementById("closePreview")
-    .addEventListener("click", () => {
-        previewPanel.hidden = true;
-        previewContent.replaceChildren();
-    });
+document.getElementById("refreshQueue")
+    .addEventListener("click", loadQueue);
 
-initialize();
+async function start() {
+    try {
+        await account.get();
+
+        await Promise.all([
+            loadManager(),
+            loadQueue()
+        ]);
+
+    } catch (error) {
+        showEmpty(
+            managerList,
+            "Bitte melde dich zuerst an."
+        );
+
+        showEmpty(
+            queueList,
+            "Bitte melde dich zuerst an."
+        );
+    }
+}
+
+start();
