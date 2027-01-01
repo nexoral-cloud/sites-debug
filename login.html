@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Anmelden | Nexoral Cloud</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main>
+    <section class="card auth-card">
+        <h1>☁ Nexoral Cloud</h1>
+        <h2>Anmelden</h2>
+
+        <form id="loginForm">
+            <label for="email">E-Mail</label>
+            <input id="email" type="email"
+                   autocomplete="email" required>
+
+            <label for="password">Passwort</label>
+            <input id="password" type="password"
+                   autocomplete="current-password" required>
+
+            <button type="submit">Anmelden</button>
+        </form>
+
+        <p id="status" class="status" role="status"></p>
+
+        <p>
+            <a href="forgot.html">Passwort vergessen?</a>
+        </p>
+
+        <p>
+            Noch kein Konto?
+            <a href="register.html">Registrieren</a>
+        </p>
+
+        <a href="index.html">Zurück</a>
+    </section>
+</main>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
+<script src="auth.js"></script>
+
+<script>
+document.getElementById("loginForm")
+.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const button = event.target.querySelector("button");
+    button.disabled = true;
+
+    try {
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+
+        await Nexoral.login(email, password);
+
+        location.replace("home.html");
+    } catch (error) {
+        Nexoral.status(Nexoral.message(error), true);
+    } finally {
+        button.disabled = false;
+    }
+});
+</script>
+
+</body>
+</html>
