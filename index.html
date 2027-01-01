@@ -8,50 +8,34 @@
 </head>
 <body>
 
-<header>
-    <div class="logo">☁ Nexoral Cloud</div>
-    <nav>
-        <a href="login.html">Anmelden</a>
-        <a href="register.html">Registrieren</a>
-    </nav>
+<header class="topbar">
+    <div class="topbar-inner">
+        <div class="brand">☁ Nexoral Cloud</div>
+
+        <button class="theme-button"
+                data-theme-button
+                type="button"
+                aria-label="Design wechseln">☾</button>
+    </div>
 </header>
 
-<main>
-    <section class="card">
-        <h1>Deine Cloud. Deine Kontrolle.</h1>
+<main class="container">
+    <section class="card auth-card center">
+        <h1>Nexoral Cloud</h1>
 
-        <p>
-            Willkommen bei Nexoral Cloud.
-            Deine persönliche Cloud mit eigenem Speicher.
-        </p>
-
-        <div class="row">
-            <a class="button" href="register.html">
-                Jetzt starten
+        <div class="row" style="justify-content:center">
+            <a class="button" href="login.html">
+                Anmelden
             </a>
 
-            <a class="button secondary" href="login.html">
-                Anmelden
+            <a class="button secondary" href="register.html">
+                Registrieren
             </a>
         </div>
     </section>
-
-    <section class="card">
-        <h2>Unser Konzept</h2>
-
-        <p>
-            Dateien werden zunächst in einer Warteschlange
-            gespeichert und später auf den privaten
-            Cloud-Server übertragen.
-        </p>
-
-        <p>
-            Nach erfolgreicher Übertragung und
-            Inhaltsprüfung kann die temporäre Datei
-            entfernt werden.
-        </p>
-    </section>
 </main>
+
+<script src="style.js"></script>
 
 </body>
 </html>
