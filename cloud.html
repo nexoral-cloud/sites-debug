@@ -2,78 +2,283 @@
 <html lang="de">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Cloud | Nexoral Cloud</title>
-    <link rel="stylesheet" href="style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Nexoral Cloud | Dateien</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #0b1120;
+            color: #f8fafc;
+        }
+
+        header {
+            padding: 22px 6%;
+            background: #111b30;
+            border-bottom: 1px solid #29364d;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: 750;
+            color: #38bdf8;
+        }
+
+        nav a {
+            color: #cbd5e1;
+            text-decoration: none;
+            margin-left: 18px;
+        }
+
+        nav a.active {
+            color: #38bdf8;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        h1 {
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            margin-bottom: 30px;
+        }
+
+        .panel {
+            background: #111b30;
+            border: 1px solid #29364d;
+            border-radius: 18px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 12px 35px #0002;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .panel-header h2 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        button {
+            background: #0284c7;
+            border: 0;
+            color: white;
+            padding: 11px 17px;
+            border-radius: 9px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        button:hover {
+            background: #0369a1;
+        }
+
+        button:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .upload-area {
+            border: 2px dashed #334155;
+            border-radius: 13px;
+            padding: 30px;
+            text-align: center;
+        }
+
+        input[type="file"] {
+            max-width: 100%;
+            margin-bottom: 15px;
+        }
+
+        .file-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .file {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px;
+            border-radius: 12px;
+            background: #1e293b;
+            border: 1px solid #334155;
+        }
+
+        .file-icon {
+            font-size: 30px;
+        }
+
+        .file-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .file-name {
+            font-weight: 650;
+            overflow-wrap: anywhere;
+        }
+
+        .file-details {
+            font-size: 13px;
+            color: #94a3b8;
+            margin-top: 5px;
+        }
+
+        .file-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .file-actions button {
+            white-space: nowrap;
+        }
+
+        .secondary {
+            background: #334155;
+        }
+
+        .secondary:hover {
+            background: #475569;
+        }
+
+        .message {
+            color: #94a3b8;
+            padding: 15px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .error {
+            color: #fca5a5;
+        }
+
+        .success {
+            color: #86efac;
+        }
+
+        .preview {
+            width: 100%;
+            min-height: 150px;
+            max-height: 70vh;
+            border: 0;
+            border-radius: 10px;
+            background: white;
+        }
+
+        .preview-image {
+            max-width: 100%;
+            max-height: 65vh;
+            display: block;
+            margin: auto;
+        }
+
+        @media (max-width: 650px) {
+            .file {
+                align-items: flex-start;
+                flex-wrap: wrap;
+            }
+
+            .file-actions {
+                width: 100%;
+            }
+
+            .file-actions button {
+                flex: 1;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
-<header class="topbar">
-    <div class="topbar-inner">
-        <div class="brand">☁ Nexoral Cloud</div>
+<header>
+    <div class="logo">Nexoral Cloud</div>
 
-        <nav class="navbar" aria-label="Hauptnavigation">
-            <a data-nav href="home.html">Home</a>
-            <a data-nav href="cloud.html">Cloud</a>
-            <a data-nav href="settings.html">Einstellungen</a>
-            <a data-nav href="security.html">Sicherheit</a>
-        </nav>
-
-        <button class="theme-button"
-                data-theme-button
-                type="button">☾</button>
-    </div>
+    <nav>
+        <a href="home.html">Home</a>
+        <a href="cloud.html" class="active">Cloud</a>
+        <a href="settings.html">Einstellungen</a>
+        <a href="security.html">Sicherheit</a>
+    </nav>
 </header>
 
-<main id="privateContent" class="container hidden">
-    <section class="card">
-        <h1>Meine Cloud</h1>
+<main>
+    <h1>Meine Dateien</h1>
+    <p class="subtitle">
+        Verwalte deine Dateien in der Nexoral-Cloud.
+    </p>
 
-        <div class="upload-zone">
-            <h2>☁ Dateien hochladen</h2>
-
-            <input type="file" id="fileInput" multiple>
-
-            <button id="chooseFiles"
-                    class="upload-button"
-                    type="button">
-                + Dateien auswählen
-            </button>
-
-            <p id="selectedFiles"></p>
-
-            <button id="uploadButton"
-                    class="secondary"
-                    type="button">
-                Upload starten
-            </button>
-
-            <p id="uploadStatus" class="status"></p>
+    <section class="panel">
+        <div class="panel-header">
+            <h2>Datei hochladen</h2>
         </div>
+
+        <div class="upload-area">
+            <input type="file" id="uploadFile">
+            <br>
+            <button id="uploadButton">
+                Hochladen
+            </button>
+        </div>
+
+        <p id="uploadStatus" class="message"></p>
     </section>
 
-    <section class="card">
-        <div class="row" style="justify-content:space-between">
-            <h2>Warteschlange</h2>
+    <section class="panel">
+        <div class="panel-header">
+            <h2>Dateimanager</h2>
 
-            <button id="refreshButton"
-                    class="secondary"
-                    type="button">
+            <button id="refreshButton" class="secondary">
                 Aktualisieren
             </button>
         </div>
 
-        <ul id="fileList" class="file-list"></ul>
+        <div id="fileList" class="file-list">
+            <p class="message">Dateien werden geladen ...</p>
+        </div>
     </section>
 
-    <p id="status" class="status"></p>
+    <section class="panel" id="previewPanel" hidden>
+        <div class="panel-header">
+            <h2 id="previewTitle">Vorschau</h2>
+
+            <button id="closePreview" class="secondary">
+                Schließen
+            </button>
+        </div>
+
+        <div id="previewContent"></div>
+    </section>
 </main>
 
-<script src="style.js"></script>
-<script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
-<script src="auth.js"></script>
-<script src="app.js"></script>
+<script src="config.js"></script>
+<script src="cloud_manager.js"></script>
 
 </body>
 </html>
