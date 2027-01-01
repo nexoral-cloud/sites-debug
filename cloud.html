@@ -3,33 +3,33 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Nexoral Cloud</title>
+<title>Cloud | Nexoral Cloud</title>
 
 <style>
 :root {
     color-scheme: light;
-    --bg: #f3f7fc;
-    --surface: #ffffff;
-    --surface2: #f0f5fc;
-    --text: #17243a;
-    --muted: #687b94;
-    --border: #dce5f0;
-    --primary: #1686e8;
-    --primaryHover: #0873d1;
-    --shadow: 0 12px 35px rgba(27, 52, 91, .07);
+    --bg: #f4f6fc;
+    --card: #ffffff;
+    --text: #0d1b35;
+    --muted: #687e9f;
+    --border: #dce4f1;
+    --input: #edf2fa;
+    --primary: #586fff;
+    --primary-hover: #4359e8;
+    --shadow: 0 10px 30px rgba(24, 45, 90, .06);
 }
 
 html[data-theme="dark"] {
     color-scheme: dark;
-    --bg: #0b1220;
-    --surface: #141e30;
-    --surface2: #1c2a40;
-    --text: #edf5ff;
-    --muted: #9aacc5;
-    --border: #2c3b52;
-    --primary: #2997ff;
-    --primaryHover: #147cda;
-    --shadow: 0 12px 35px rgba(0, 0, 0, .15);
+    --bg: #0e1627;
+    --card: #172238;
+    --text: #edf3ff;
+    --muted: #a0b0cc;
+    --border: #2c3b56;
+    --input: #202e47;
+    --primary: #657dff;
+    --primary-hover: #5369e9;
+    --shadow: 0 10px 30px rgba(0, 0, 0, .15);
 }
 
 * {
@@ -41,7 +41,6 @@ body {
     background: var(--bg);
     color: var(--text);
     font-family: "Segoe UI", Arial, sans-serif;
-    transition: background .2s, color .2s;
 }
 
 button, input {
@@ -58,104 +57,115 @@ button:disabled {
 }
 
 header {
-    background: var(--surface);
+    background: var(--card);
     border-bottom: 1px solid var(--border);
 }
 
 .navbar {
-    max-width: 1200px;
+    max-width: 1140px;
     margin: auto;
-    padding: 17px 24px;
+    min-height: 74px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 20px;
-    flex-wrap: wrap;
+    padding: 10px 20px;
 }
 
 .brand {
-    color: var(--primary);
-    font-size: 23px;
-    font-weight: 800;
+    color: var(--text);
     text-decoration: none;
+    font-size: 21px;
+    font-weight: 800;
+    white-space: nowrap;
 }
 
 nav {
     display: flex;
-    gap: 20px;
     align-items: center;
-    flex-wrap: wrap;
+    gap: 4px;
+    background: var(--input);
+    border-radius: 14px;
+    padding: 6px;
 }
 
 nav a {
-    color: var(--muted);
     text-decoration: none;
-    padding: 8px 0;
-    border-bottom: 2px solid transparent;
+    color: var(--muted);
+    padding: 12px 15px;
+    border-radius: 9px;
+    position: relative;
+    font-size: 14px;
 }
 
-nav a:hover,
 nav a.active {
+    background: var(--card);
     color: var(--primary);
-    border-color: var(--primary);
+    font-weight: 650;
+}
+
+nav a.active::after {
+    content: "";
+    position: absolute;
+    bottom: 5px;
+    left: 25%;
+    width: 50%;
+    height: 3px;
+    background: var(--primary);
+    border-radius: 5px;
 }
 
 main {
-    max-width: 1100px;
-    margin: 40px auto;
+    max-width: 1040px;
+    margin: 34px auto;
     padding: 0 20px 60px;
 }
 
-.page-title {
-    font-size: 32px;
-    margin: 0 0 7px;
-}
-
-.subtitle {
-    color: var(--muted);
-    margin: 0 0 30px;
-}
-
 .card {
-    background: var(--surface);
+    background: var(--card);
     border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 25px;
-    margin-bottom: 24px;
+    border-radius: 18px;
+    padding: 27px;
+    margin-bottom: 20px;
     box-shadow: var(--shadow);
 }
 
-.card-header {
+h1 {
+    margin: 0 0 25px;
+    font-size: 29px;
+}
+
+h2 {
+    margin: 0;
+    font-size: 21px;
+}
+
+.card-head {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 12px;
     flex-wrap: wrap;
+    gap: 12px;
     margin-bottom: 20px;
-}
-
-.card-header h2 {
-    margin: 0;
-    font-size: 20px;
 }
 
 .btn {
     border: none;
-    border-radius: 11px;
-    padding: 11px 18px;
-    font-weight: 650;
+    border-radius: 9px;
+    padding: 11px 17px;
     background: var(--primary);
     color: white;
-    transition: transform .15s, background .15s;
+    font-weight: 650;
+    transition: background .15s, transform .15s;
 }
 
 .btn:hover:not(:disabled) {
-    background: var(--primaryHover);
+    background: var(--primary-hover);
     transform: translateY(-1px);
 }
 
 .btn-secondary {
-    background: var(--surface2);
+    background: var(--input);
     color: var(--text);
     border: 1px solid var(--border);
 }
@@ -164,27 +174,30 @@ main {
     background: var(--border);
 }
 
+.theme-button {
+    background: var(--input);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 15px;
+}
+
 .upload-zone {
+    background: var(--input);
     border: 2px dashed var(--border);
-    background: var(--surface2);
-    border-radius: 17px;
-    padding: 36px 20px;
+    border-radius: 15px;
+    padding: 35px 20px;
     text-align: center;
-    transition: .2s;
+    transition: .15s;
 }
 
 .upload-zone.dragover {
     border-color: var(--primary);
-    background: var(--surface);
-}
-
-.upload-icon {
-    font-size: 45px;
-    margin-bottom: 12px;
+    background: var(--card);
 }
 
 .upload-zone h3 {
-    margin: 0 0 8px;
+    margin: 10px 0;
 }
 
 .upload-zone p {
@@ -195,27 +208,27 @@ main {
     display: none;
 }
 
-.selected-files {
-    margin: 15px 0;
+.upload-buttons {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+#selectedFiles {
     color: var(--muted);
+    margin-top: 15px;
     overflow-wrap: anywhere;
 }
 
-.upload-actions {
-    display: flex;
-    justify-content: center;
-    gap: 12px;
-    flex-wrap: wrap;
-}
-
 .progress {
-    width: 100%;
-    height: 9px;
-    border-radius: 10px;
-    background: var(--border);
-    overflow: hidden;
-    margin-top: 18px;
     display: none;
+    height: 9px;
+    background: var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    margin-top: 20px;
 }
 
 .progress-bar {
@@ -226,36 +239,36 @@ main {
 }
 
 .status {
-    margin-top: 14px;
+    margin-top: 15px;
     color: var(--muted);
     overflow-wrap: anywhere;
 }
 
 .error {
-    color: #e35b66;
+    color: #e45567;
 }
 
 .success {
-    color: #23a66a;
+    color: #18a56d;
 }
 
 .file-list {
     display: grid;
-    gap: 11px;
+    gap: 10px;
 }
 
 .file-row {
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: 13px;
-    padding: 16px;
     display: flex;
     align-items: center;
     gap: 15px;
+    padding: 15px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--input);
 }
 
 .file-icon {
-    font-size: 29px;
+    font-size: 28px;
 }
 
 .file-info {
@@ -282,34 +295,28 @@ main {
 
 .empty {
     text-align: center;
-    padding: 32px 15px;
+    padding: 30px;
     color: var(--muted);
 }
 
-.badge {
-    display: inline-block;
-    border-radius: 20px;
-    padding: 4px 9px;
-    background: var(--border);
-    color: var(--muted);
-    font-size: 12px;
-}
+@media(max-width: 750px) {
+    .navbar {
+        flex-wrap: wrap;
+    }
 
-@media(max-width: 650px) {
+    nav {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
     .file-row {
         flex-wrap: wrap;
     }
 
     .file-actions {
         width: 100%;
-    }
-
-    .file-actions .btn {
-        flex: 1;
-    }
-
-    .page-title {
-        font-size: 27px;
     }
 }
 </style>
@@ -319,51 +326,47 @@ main {
 
 <header>
     <div class="navbar">
-        <a class="brand" href="home.html">Nexoral Cloud</a>
+        <a href="home.html" class="brand">☁ Nexoral Cloud</a>
 
         <nav>
             <a href="home.html">Home</a>
             <a href="cloud.html" class="active">Cloud</a>
             <a href="settings.html">Einstellungen</a>
             <a href="security.html">Sicherheit</a>
-            <button class="btn btn-secondary" id="themeButton">
-                Modus wechseln
-            </button>
         </nav>
+
+        <button id="themeButton" class="theme-button" type="button">
+            ☾
+        </button>
     </div>
 </header>
 
 <main>
-    <h1 class="page-title">Meine Cloud</h1>
-    <p class="subtitle">
-        Deine Dateien, übersichtlich an einem Ort.
-    </p>
-
     <section class="card">
-        <div class="card-header">
-            <h2>Dateien hochladen</h2>
-        </div>
+        <h1>Meine Cloud</h1>
 
         <div class="upload-zone" id="dropZone">
-            <div class="upload-icon">☁️</div>
+            <div style="font-size:42px">☁️</div>
 
-            <h3>Dateien hier ablegen</h3>
-            <p>Oder wähle Dateien von deinem Gerät aus.</p>
+            <h3>Dateien hochladen</h3>
+            <p>Dateien hierher ziehen oder auswählen.</p>
 
             <input type="file" id="fileInput" multiple>
 
-            <div class="selected-files" id="selectedFiles">
-                Noch keine Dateien ausgewählt
-            </div>
-
-            <div class="upload-actions">
-                <button class="btn btn-secondary" id="selectButton">
+            <div class="upload-buttons">
+                <button class="btn btn-secondary"
+                        id="selectButton" type="button">
                     Dateien auswählen
                 </button>
 
-                <button class="btn" id="uploadButton" disabled>
+                <button class="btn" id="uploadButton"
+                        type="button" disabled>
                     Hochladen
                 </button>
+            </div>
+
+            <div id="selectedFiles">
+                Noch keine Dateien ausgewählt
             </div>
 
             <div class="progress" id="progress">
@@ -375,37 +378,501 @@ main {
     </section>
 
     <section class="card">
-        <div class="card-header">
+        <div class="card-head">
             <h2>Dateimanager</h2>
-
-            <button class="btn btn-secondary" id="refreshFiles">
+            <button class="btn btn-secondary"
+                    id="refreshFiles" type="button">
                 Aktualisieren
             </button>
         </div>
 
         <div class="file-list" id="managerList">
-            <div class="empty">Dateien werden geladen ...</div>
+            <div class="empty">Wird geladen ...</div>
         </div>
     </section>
 
     <section class="card">
-        <div class="card-header">
+        <div class="card-head">
             <h2>Warteschlange</h2>
-
-            <button class="btn btn-secondary" id="refreshQueue">
+            <button class="btn btn-secondary"
+                    id="refreshQueue" type="button">
                 Aktualisieren
             </button>
         </div>
 
         <div class="file-list" id="queueList">
-            <div class="empty">Warteschlange wird geladen ...</div>
+            <div class="empty">Wird geladen ...</div>
         </div>
     </section>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
 <script src="config.js"></script>
-<script src="cloud_manager.js"></script>
+
+<script>
+"use strict";
+
+// =======================================
+// ELEMENTE
+// =======================================
+
+const config = window.NEXORAL_CONFIG || {};
+
+const themeButton = document.getElementById("themeButton");
+const fileInput = document.getElementById("fileInput");
+const selectButton = document.getElementById("selectButton");
+const uploadButton = document.getElementById("uploadButton");
+const selectedFiles = document.getElementById("selectedFiles");
+const uploadStatus = document.getElementById("uploadStatus");
+const dropZone = document.getElementById("dropZone");
+const progress = document.getElementById("progress");
+const progressBar = document.getElementById("progressBar");
+
+const managerList = document.getElementById("managerList");
+const queueList = document.getElementById("queueList");
+
+let selected = [];
+let uploading = false;
+let sdk = null;
+let storage = null;
+let tables = null;
+
+// =======================================
+// THEME
+// =======================================
+
+function setTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    themeButton.textContent = theme === "dark" ? "☀" : "☾";
+
+    try {
+        localStorage.setItem("nexoral-theme", theme);
+    } catch (error) {
+        console.warn(error);
+    }
+}
+
+let savedTheme = "light";
+
+try {
+    savedTheme = localStorage.getItem("nexoral-theme") || "light";
+} catch (error) {
+    console.warn(error);
+}
+
+setTheme(savedTheme);
+
+themeButton.addEventListener("click", () => {
+    const current = document.documentElement.dataset.theme;
+    setTheme(current === "dark" ? "light" : "dark");
+});
+
+// =======================================
+// FEHLERANZEIGE
+// =======================================
+
+function showMessage(element, text, error = false) {
+    element.textContent = text;
+    element.className = error ? "status error" : "status";
+}
+
+function showListMessage(element, text, error = false) {
+    element.replaceChildren();
+
+    const div = document.createElement("div");
+    div.className = error ? "empty error" : "empty";
+    div.textContent = text;
+
+    element.appendChild(div);
+}
+
+window.addEventListener("error", event => {
+    showMessage(
+        uploadStatus,
+        "JavaScript-Fehler: " + event.message,
+        true
+    );
+});
+
+window.addEventListener("unhandledrejection", event => {
+    showMessage(
+        uploadStatus,
+        "Fehler: " + String(event.reason?.message || event.reason),
+        true
+    );
+});
+
+// =======================================
+// DATEIAUSWAHL
+// =======================================
+
+function updateSelection() {
+    selectedFiles.textContent = selected.length
+        ? selected.map(file => file.name).join(", ")
+        : "Noch keine Dateien ausgewählt";
+
+    uploadButton.disabled = uploading || selected.length === 0;
+}
+
+selectButton.addEventListener("click", () => fileInput.click());
+
+fileInput.addEventListener("change", () => {
+    selected = Array.from(fileInput.files);
+    updateSelection();
+});
+
+// Verhindert, dass der Browser abgelegte
+// Bilder oder andere Dateien direkt öffnet.
+window.addEventListener("dragover", event => {
+    event.preventDefault();
+});
+
+window.addEventListener("drop", event => {
+    event.preventDefault();
+});
+
+dropZone.addEventListener("dragover", event => {
+    event.preventDefault();
+    dropZone.classList.add("dragover");
+});
+
+dropZone.addEventListener("dragleave", () => {
+    dropZone.classList.remove("dragover");
+});
+
+dropZone.addEventListener("drop", event => {
+    event.preventDefault();
+    event.stopPropagation();
+
+    dropZone.classList.remove("dragover");
+
+    selected = Array.from(event.dataTransfer.files);
+    updateSelection();
+});
+
+// =======================================
+// APPWRITE LADEN
+// =======================================
+
+function loadAppwriteSDK() {
+    return new Promise((resolve, reject) => {
+        if (window.Appwrite) {
+            resolve();
+            return;
+        }
+
+        const script = document.createElement("script");
+        script.src =
+            "https://cdn.jsdelivr.net/npm/appwrite@29.0.0";
+
+        script.onload = () => {
+            if (window.Appwrite) {
+                resolve();
+            } else {
+                reject(new Error("Appwrite SDK nicht verfügbar."));
+            }
+        };
+
+        script.onerror = () => {
+            reject(new Error("Appwrite SDK konnte nicht geladen werden."));
+        };
+
+        document.head.appendChild(script);
+    });
+}
+
+async function initAppwrite() {
+    if (!config.endpoint || !config.projectId || !config.bucketId) {
+        throw new Error(
+            "config.js fehlt oder enthält unvollständige Appwrite-Daten."
+        );
+    }
+
+    await loadAppwriteSDK();
+
+    sdk = new Appwrite.Client()
+        .setEndpoint(config.endpoint)
+        .setProject(config.projectId);
+
+    storage = new Appwrite.Storage(sdk);
+    tables = new Appwrite.TablesDB(sdk);
+
+    const account = new Appwrite.Account(sdk);
+    await account.get();
+}
+
+// =======================================
+// HILFSFUNKTIONEN
+// =======================================
+
+function sizeText(bytes) {
+    let size = Number(bytes) || 0;
+    const units = ["B", "KB", "MB", "GB"];
+    let index = 0;
+
+    while (size >= 1024 && index < units.length - 1) {
+        size /= 1024;
+        index++;
+    }
+
+    return size.toFixed(index ? 1 : 0) + " " + units[index];
+}
+
+function makeButton(text, callback) {
+    const button = document.createElement("button");
+    button.className = "btn btn-secondary";
+    button.type = "button";
+    button.textContent = text;
+    button.addEventListener("click", callback);
+    return button;
+}
+
+function makeRow(name, size, state, buttons = []) {
+    const row = document.createElement("div");
+    row.className = "file-row";
+
+    const icon = document.createElement("div");
+    icon.className = "file-icon";
+    icon.textContent = "📄";
+
+    const info = document.createElement("div");
+    info.className = "file-info";
+
+    const title = document.createElement("div");
+    title.className = "file-name";
+    title.textContent = name;
+
+    const meta = document.createElement("div");
+    meta.className = "file-meta";
+    meta.textContent = sizeText(size) + " · " + state;
+
+    info.append(title, meta);
+
+    const actions = document.createElement("div");
+    actions.className = "file-actions";
+
+    buttons.forEach(button => actions.appendChild(button));
+
+    row.append(icon, info, actions);
+    return row;
+}
+
+// =======================================
+// WARTESCHLANGE
+// =======================================
+
+async function loadQueue() {
+    showListMessage(queueList, "Warteschlange wird geladen ...");
+
+    if (!storage) {
+        showListMessage(queueList, "Appwrite nicht verbunden.", true);
+        return;
+    }
+
+    try {
+        const result = await storage.listFiles({
+            bucketId: config.bucketId,
+            queries: [Appwrite.Query.limit(100)]
+        });
+
+        queueList.replaceChildren();
+
+        if (!result.files.length) {
+            showListMessage(queueList, "Warteschlange ist leer.");
+            return;
+        }
+
+        for (const file of result.files) {
+            const download = makeButton("Herunterladen", () => {
+                const url = storage.getFileDownload({
+                    bucketId: config.bucketId,
+                    fileId: file.$id
+                });
+
+                window.open(url.toString(), "_blank");
+            });
+
+            queueList.appendChild(
+                makeRow(
+                    file.name,
+                    file.sizeOriginal,
+                    "Wartet auf Mini-PC",
+                    [download]
+                )
+            );
+        }
+
+    } catch (error) {
+        showListMessage(
+            queueList,
+            "Warteschlange: " + error.message,
+            true
+        );
+    }
+}
+
+// =======================================
+// DATEIMANAGER
+// =======================================
+
+async function loadManager() {
+    showListMessage(managerList, "Dateien werden geladen ...");
+
+    if (!tables) {
+        showListMessage(managerList, "Appwrite nicht verbunden.", true);
+        return;
+    }
+
+    if (!config.databaseId || !config.filesTable) {
+        showListMessage(
+            managerList,
+            "Dateikatalog noch nicht konfiguriert."
+        );
+        return;
+    }
+
+    try {
+        const result = await tables.listRows({
+            databaseId: config.databaseId,
+            tableId: config.filesTable,
+            queries: [Appwrite.Query.limit(100)]
+        });
+
+        managerList.replaceChildren();
+
+        if (!result.rows.length) {
+            showListMessage(managerList, "Noch keine gespeicherten Dateien.");
+            return;
+        }
+
+        for (const file of result.rows) {
+            managerList.appendChild(
+                makeRow(
+                    file.name,
+                    file.size,
+                    file.status || "Gespeichert",
+                    []
+                )
+            );
+        }
+
+    } catch (error) {
+        showListMessage(
+            managerList,
+            "Dateimanager: " + error.message,
+            true
+        );
+    }
+}
+
+// =======================================
+// UPLOAD
+// =======================================
+
+uploadButton.addEventListener("click", async () => {
+    if (!selected.length || uploading) return;
+
+    if (!storage) {
+        showMessage(uploadStatus, "Appwrite nicht verbunden.", true);
+        return;
+    }
+
+    uploading = true;
+    updateSelection();
+
+    selectButton.disabled = true;
+    progress.style.display = "block";
+    progressBar.style.width = "0%";
+
+    try {
+        let done = 0;
+
+        for (const file of selected) {
+            showMessage(uploadStatus, "Lade hoch: " + file.name);
+
+            await storage.createFile({
+                bucketId: config.bucketId,
+                fileId: Appwrite.ID.unique(),
+                file
+            });
+
+            done++;
+            progressBar.style.width =
+                Math.round(done / selected.length * 100) + "%";
+        }
+
+        showMessage(
+            uploadStatus,
+            "Upload erfolgreich!",
+            false
+        );
+
+        selected = [];
+        fileInput.value = "";
+        updateSelection();
+
+        await loadQueue();
+
+    } catch (error) {
+        showMessage(
+            uploadStatus,
+            "Upload fehlgeschlagen: " + error.message,
+            true
+        );
+
+    } finally {
+        uploading = false;
+        selectButton.disabled = false;
+        updateSelection();
+    }
+});
+
+// =======================================
+// AKTUALISIEREN
+// =======================================
+
+document.getElementById("refreshFiles")
+    .addEventListener("click", loadManager);
+
+document.getElementById("refreshQueue")
+    .addEventListener("click", loadQueue);
+
+// =======================================
+// START
+// =======================================
+
+(async function start() {
+    try {
+        showListMessage(managerList, "Verbindung wird hergestellt ...");
+        showListMessage(queueList, "Verbindung wird hergestellt ...");
+
+        await initAppwrite();
+
+        await Promise.all([
+            loadManager(),
+            loadQueue()
+        ]);
+
+    } catch (error) {
+        showListMessage(
+            managerList,
+            "Verbindungsfehler: " + error.message,
+            true
+        );
+
+        showListMessage(
+            queueList,
+            "Verbindungsfehler: " + error.message,
+            true
+        );
+
+        showMessage(
+            uploadStatus,
+            error.message,
+            true
+        );
+    }
+})();
+</script>
 
 </body>
 </html>
