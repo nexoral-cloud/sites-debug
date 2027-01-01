@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sicherheit | Nexoral Cloud</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style_warn.css">
+</head>
+<body>
+
+<header>
+    <div class="logo">☁ Nexoral Cloud</div>
+
+    <nav>
+        <a href="home.html">Cloud</a>
+        <a href="settings.html">Einstellungen</a>
+    </nav>
+</header>
+
+<main id="privateContent" class="hidden">
+    <section class="card">
+        <h1>Sicherheit</h1>
+
+        <p>
+            E-Mail bestätigt:
+            <strong id="verified">...</strong>
+        </p>
+
+        <button id="verifyButton" type="button">
+            E-Mail-Verifizierung senden
+        </button>
+
+        <p id="status" class="status" role="status"></p>
+    </section>
+
+    <section class="card">
+        <h2>Passkeys</h2>
+
+        <p>
+            Passkeys ermöglichen eine Anmeldung ohne
+            klassisches Passwort.
+        </p>
+
+        <a class="button" href="paskeys_managment.html">
+            Passkeys verwalten
+        </a>
+    </section>
+
+    <section class="card">
+        <h2>Passwort</h2>
+
+        <p>
+            Falls du dein Passwort vergessen hast,
+            kannst du es per E-Mail zurücksetzen.
+        </p>
+
+        <a href="forgot.html">Passwort zurücksetzen</a>
+    </section>
+</main>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
+<script src="auth.js"></script>
+
+<script>
+(async () => {
+    const user = await Nexoral.requireUser();
+
+    if (!user) return;
+
+    document.getElementById("privateContent")
+        .classList.remove("hidden");
+
+    document.getElementById("verified").textContent =
+        user.emailVerification ? "Ja" : "Nein";
+
+    document.getElementById("verifyButton")
+    .addEventListener("click", async () => {
+        try {
+            await Nexoral.sendVerification();
+            Nexoral.status("Bestätigungslink versendet.");
+        } catch (error) {
+            Nexoral.status(Nexoral.message(error), true);
+        }
+    });
+})();
+</script>
+
+</body>
+</html>
