@@ -8,37 +8,103 @@
 </head>
 <body>
 
-<header>
-    <div class="logo">☁ Nexoral Cloud</div>
+<header class="topbar">
+    <div class="topbar-inner">
+        <div class="brand">☁ Nexoral Cloud</div>
 
-    <nav>
-        <a href="home.html">Cloud</a>
-        <a href="security.html">Sicherheit</a>
-    </nav>
+        <nav class="navbar" aria-label="Hauptnavigation">
+            <a data-nav href="home.html">Home</a>
+            <a data-nav href="cloud.html">Cloud</a>
+            <a data-nav href="settings.html">Einstellungen</a>
+            <a data-nav href="security.html">Sicherheit</a>
+        </nav>
+
+        <button class="theme-button"
+                data-theme-button
+                type="button">☾</button>
+    </div>
 </header>
 
-<main id="privateContent" class="hidden">
+<main id="privateContent" class="container hidden">
     <section class="card">
-        <h1>Kontoeinstellungen</h1>
+        <h1>Einstellungen</h1>
 
-        <p>
-            E-Mail:
-            <strong id="email">...</strong>
-        </p>
+        <h2>Design</h2>
+
+        <label for="themeSelect">Darstellung</label>
+
+        <select id="themeSelect">
+            <option value="system">System</option>
+            <option value="light">Hell</option>
+            <option value="dark">Dunkel</option>
+        </select>
+    </section>
+
+    <section class="card">
+        <h2>Profil</h2>
+
+        <p>E-Mail: <strong id="email"></strong></p>
 
         <form id="nameForm">
             <label for="name">Anzeigename</label>
-            <input id="name" required maxlength="128">
+            <input id="name" maxlength="128" required>
 
-            <button type="submit">
-                Namen speichern
-            </button>
+            <button type="submit">Speichern</button>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>Anmeldung</h2>
+
+        <form id="passwordForm">
+            <label for="oldPassword">Aktuelles Passwort</label>
+            <input id="oldPassword"
+                   type="password"
+                   autocomplete="current-password"
+                   required>
+
+            <label for="newPassword">Neues Passwort</label>
+            <input id="newPassword"
+                   type="password"
+                   autocomplete="new-password"
+                   minlength="8"
+                   required>
+
+            <label for="confirmPassword">Passwort wiederholen</label>
+            <input id="confirmPassword"
+                   type="password"
+                   autocomplete="new-password"
+                   minlength="8"
+                   required>
+
+            <button type="submit">Passwort ändern</button>
         </form>
 
-        <p id="status" class="status" role="status"></p>
+        <div class="row">
+            <a class="button secondary"
+               href="paskeys_managment.html">
+                Passkeys verwalten
+            </a>
+
+            <a class="button secondary"
+               href="security.html">
+                2FA verwalten
+            </a>
+        </div>
     </section>
+
+    <section class="card">
+        <h2>Sitzung</h2>
+
+        <button id="logout" class="danger" type="button">
+            Abmelden
+        </button>
+    </section>
+
+    <p id="status" class="status" role="status"></p>
 </main>
 
+<script src="style.js"></script>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
 <script src="auth.js"></script>
