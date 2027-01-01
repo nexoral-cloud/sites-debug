@@ -1,14 +1,22 @@
 "use strict";
 
-const CONFIG = window.NEXORAL_CONFIG;
+// ========================================
+// NEXORAL CLOUD - CLOUD MANAGER
+// ========================================
 
-const client = new Appwrite.Client()
-    .setEndpoint(CONFIG.endpoint)
-    .setProject(CONFIG.projectId);
+const CONFIG = window.NEXORAL_CONFIG || {};
 
-const account = new Appwrite.Account(client);
-const storage = new Appwrite.Storage(client);
-const tables = new Appwrite.TablesDB(client);
+let client = null;
+let account = null;
+let storage = null;
+let tables = null;
+
+let filesToUpload = [];
+let isUploading = false;
+
+// ========================================
+// ELEMENTE
+// ========================================
 
 const fileInput = document.getElementById("fileInput");
 const selectButton = document.getElementById("selectButton");
@@ -23,7 +31,13 @@ const queueList = document.getElementById("queueList");
 const progress = document.getElementById("progress");
 const progressBar = document.getElementById("progressBar");
 
-let filesToUpload = [];
+const themeButton = document.getElementById("themeButton");
+const refreshFiles = document.getElementById("refreshFiles");
+const refreshQueue = document.getElementById("refreshQueue");
+
+// ========================================
+// HILFSFUNKTIONEN
+// ========================================
 
 function formatSize(bytes) {
     const units = ["B", "KB", "MB", "GB"];
@@ -59,29 +73,35 @@ function getIcon(name) {
     return "📄";
 }
 
-function setMessage(element, message, error = false) {
-    element.textContent = message;
-    element.className = error ? "status error" : "status";
-}
+function showEmpty(element, text, isError = false) {
+    if (!element) return;
 
-function showEmpty(element, text) {
     element.replaceChildren();
 
     const div = document.createElement("div");
-    div.className = "empty";
+    div.className = isError ? "empty error" : "empty";
     div.textContent = text;
 
     element.appendChild(div);
 }
 
+function setMessage(element, message, isError = false) {
+    if (!element) return;
+
+    element.textContent = message;
+    element.className = isError ? "status error" : "status";
+}
+
 function createButton(text, callback, secondary = false) {
     const button = document.createElement("button");
 
+    button.type = "button";
     button.className = secondary
         ? "btn btn-secondary"
         : "btn";
 
     button.textContent = text;
+
     button.addEventListener("click", callback);
 
     return button;
@@ -121,35 +141,79 @@ function createFileRow(name, size, status, actions = []) {
 }
 
 // ========================================
-// THEME
+// HELL / DUNKEL
 // ========================================
-
-const themeButton = document.getElementById("themeButton");
 
 function applyTheme(theme) {
     document.documentElement.dataset.theme = theme;
 
-    localStorage.setItem("nexoral-theme", theme);
+    try {
+        localStorage.setItem("nexoral-theme", theme);
+    } catch (error) {
+        console.warn("Theme konnte nicht gespeichert werden:", error);
+    }
 
-    themeButton.textContent =
-        theme === "dark" ? "☀️ Hell" : "🌙 Dunkel";
+    if (themeButton) {
+        themeButton.textContent =
+            theme === "dark" ? "☀️ Hell" : "🌙 Dunkel";
+    }
 }
 
-applyTheme(
-    localStorage.getItem("nexoral-theme") || "light"
-);
+function initTheme() {
+    let savedTheme = "light";
 
-themeButton.addEventListener("click", () => {
-    const current = document.documentElement.dataset.theme;
+    try {
+        savedTheme = localStorage.getItem("nexoral-theme") || "light";
+    } catch (error) {
+        console.warn(error);
+    }
 
-    applyTheme(current === "dark" ? "light" : "dark");
-});
+    applyTheme(savedTheme);
+
+    if (themeButton) {
+        themeButton.addEventListener("click", () => {
+            const current = document.documentElement.dataset.theme;
+
+            applyTheme(current === "dark" ? "light" : "dark");
+        });
+    }
+}
 
 // ========================================
-// UPLOAD
+// APPWRITE
+// ========================================
+
+function initAppwrite() {
+    if (!window.Appwrite) {
+        throw new Error(
+            "Appwrite SDK wurde nicht geladen. " +
+            "Prüfe die Internetverbindung oder das CDN."
+        );
+    }
+
+    if (!CONFIG.endpoint || !CONFIG.projectId || !CONFIG.bucketId) {
+        throw new Error(
+            "config.js fehlt oder enthält keine gültige " +
+            "Appwrite-Konfiguration."
+        );
+    }
+
+    client = new Appwrite.Client()
+        .setEndpoint(CONFIG.endpoint)
+        .setProject(CONFIG.projectId);
+
+    account = new Appwrite.Account(client);
+    storage = new Appwrite.Storage(client);
+    tables = new Appwrite.TablesDB(client);
+}
+
+// ========================================
+// DATEIAUSWAHL
 // ========================================
 
 function updateSelectedFiles() {
+    if (!selectedFiles || !uploadButton) return;
+
     if (filesToUpload.length === 0) {
         selectedFiles.textContent =
             "Noch keine Dateien ausgewählt";
@@ -161,53 +225,74 @@ function updateSelectedFiles() {
     selectedFiles.textContent =
         filesToUpload.map(file => file.name).join(", ");
 
-    uploadButton.disabled = false;
+    uploadButton.disabled = isUploading;
 }
 
-selectButton.addEventListener("click", () => {
-    fileInput.click();
-});
+function initUploadButtons() {
+    if (selectButton && fileInput) {
+        selectButton.addEventListener("click", () => {
+            fileInput.click();
+        });
 
-fileInput.addEventListener("change", () => {
-    filesToUpload = Array.from(fileInput.files);
-    updateSelectedFiles();
-});
+        fileInput.addEventListener("change", () => {
+            filesToUpload = Array.from(fileInput.files);
+            updateSelectedFiles();
+        });
+    }
 
-dropZone.addEventListener("dragover", event => {
-    event.preventDefault();
-    dropZone.classList.add("dragover");
-});
+    if (dropZone) {
+        dropZone.addEventListener("dragover", event => {
+            event.preventDefault();
+            dropZone.classList.add("dragover");
+        });
 
-dropZone.addEventListener("dragleave", () => {
-    dropZone.classList.remove("dragover");
-});
+        dropZone.addEventListener("dragleave", () => {
+            dropZone.classList.remove("dragover");
+        });
 
-dropZone.addEventListener("drop", event => {
-    event.preventDefault();
+        dropZone.addEventListener("drop", event => {
+            event.preventDefault();
+            dropZone.classList.remove("dragover");
 
-    dropZone.classList.remove("dragover");
+            filesToUpload = Array.from(event.dataTransfer.files);
+            updateSelectedFiles();
+        });
+    }
 
-    filesToUpload = Array.from(event.dataTransfer.files);
-    updateSelectedFiles();
-});
+    if (uploadButton) {
+        uploadButton.addEventListener("click", uploadFiles);
+    }
+}
 
-uploadButton.addEventListener("click", async () => {
-    if (filesToUpload.length === 0) return;
+// ========================================
+// UPLOAD
+// ========================================
 
+async function uploadFiles() {
+    if (isUploading || filesToUpload.length === 0) return;
+
+    if (!storage) {
+        setMessage(
+            uploadStatus,
+            "Appwrite ist nicht verbunden.",
+            true
+        );
+        return;
+    }
+
+    isUploading = true;
     uploadButton.disabled = true;
     selectButton.disabled = true;
 
     progress.style.display = "block";
     progressBar.style.width = "0%";
 
+    const selected = [...filesToUpload];
     let completed = 0;
 
     try {
-        for (const file of filesToUpload) {
-            setMessage(
-                uploadStatus,
-                `Lade hoch: ${file.name}`
-            );
+        for (const file of selected) {
+            setMessage(uploadStatus, `Lade hoch: ${file.name}`);
 
             await storage.createFile({
                 bucketId: CONFIG.bucketId,
@@ -217,22 +302,17 @@ uploadButton.addEventListener("click", async () => {
 
             completed++;
 
-            const percent = Math.round(
-                completed / filesToUpload.length * 100
-            );
-
-            progressBar.style.width = percent + "%";
+            progressBar.style.width =
+                Math.round(completed / selected.length * 100) + "%";
         }
-
-        setMessage(
-            uploadStatus,
-            "Alle Dateien erfolgreich hochgeladen!"
-        );
 
         filesToUpload = [];
         fileInput.value = "";
 
-        updateSelectedFiles();
+        setMessage(
+            uploadStatus,
+            `${completed} Datei(en) erfolgreich hochgeladen!`
+        );
 
         await loadQueue();
 
@@ -244,10 +324,11 @@ uploadButton.addEventListener("click", async () => {
         );
 
     } finally {
+        isUploading = false;
         selectButton.disabled = false;
-        uploadButton.disabled = filesToUpload.length === 0;
+        updateSelectedFiles();
     }
-});
+}
 
 // ========================================
 // WARTESCHLANGE
@@ -255,6 +336,15 @@ uploadButton.addEventListener("click", async () => {
 
 async function loadQueue() {
     showEmpty(queueList, "Warteschlange wird geladen ...");
+
+    if (!storage) {
+        showEmpty(
+            queueList,
+            "Appwrite ist nicht verbunden.",
+            true
+        );
+        return;
+    }
 
     try {
         const result = await storage.listFiles({
@@ -266,7 +356,7 @@ async function loadQueue() {
 
         queueList.replaceChildren();
 
-        if (result.files.length === 0) {
+        if (!result.files || result.files.length === 0) {
             showEmpty(queueList, "Warteschlange ist leer.");
             return;
         }
@@ -284,20 +374,21 @@ async function loadQueue() {
                 }
             );
 
-            const row = createFileRow(
-                file.name,
-                file.sizeOriginal,
-                "Wartet auf Mini-PC",
-                [downloadButton]
+            queueList.appendChild(
+                createFileRow(
+                    file.name,
+                    file.sizeOriginal,
+                    "Wartet auf Mini-PC",
+                    [downloadButton]
+                )
             );
-
-            queueList.appendChild(row);
         }
 
     } catch (error) {
         showEmpty(
             queueList,
-            `Fehler: ${error.message}`
+            `Warteschlangen-Fehler: ${error.message}`,
+            true
         );
     }
 }
@@ -308,6 +399,15 @@ async function loadQueue() {
 
 async function loadManager() {
     showEmpty(managerList, "Dateien werden geladen ...");
+
+    if (!tables) {
+        showEmpty(
+            managerList,
+            "Appwrite ist nicht verbunden.",
+            true
+        );
+        return;
+    }
 
     if (!CONFIG.databaseId || !CONFIG.filesTable) {
         showEmpty(
@@ -328,7 +428,7 @@ async function loadManager() {
 
         managerList.replaceChildren();
 
-        if (result.rows.length === 0) {
+        if (!result.rows || result.rows.length === 0) {
             showEmpty(
                 managerList,
                 "Noch keine gespeicherten Dateien."
@@ -349,21 +449,36 @@ async function loadManager() {
 
             downloadButton.disabled = true;
 
-            const row = createFileRow(
-                file.name,
-                file.size,
-                file.status || "Gespeichert",
-                [downloadButton]
+            managerList.appendChild(
+                createFileRow(
+                    file.name,
+                    file.size,
+                    file.status || "Gespeichert",
+                    [downloadButton]
+                )
             );
-
-            managerList.appendChild(row);
         }
 
     } catch (error) {
         showEmpty(
             managerList,
-            `Dateikatalog-Fehler: ${error.message}`
+            `Dateikatalog-Fehler: ${error.message}`,
+            true
         );
+    }
+}
+
+// ========================================
+// AKTUALISIEREN
+// ========================================
+
+function initRefreshButtons() {
+    if (refreshFiles) {
+        refreshFiles.addEventListener("click", loadManager);
+    }
+
+    if (refreshQueue) {
+        refreshQueue.addEventListener("click", loadQueue);
     }
 }
 
@@ -371,14 +486,14 @@ async function loadManager() {
 // START
 // ========================================
 
-document.getElementById("refreshFiles")
-    .addEventListener("click", loadManager);
-
-document.getElementById("refreshQueue")
-    .addEventListener("click", loadQueue);
-
 async function start() {
+    initTheme();
+    initUploadButtons();
+    initRefreshButtons();
+
     try {
+        initAppwrite();
+
         await account.get();
 
         await Promise.all([
@@ -387,14 +502,18 @@ async function start() {
         ]);
 
     } catch (error) {
+        console.error("Nexoral Cloud:", error);
+
         showEmpty(
             managerList,
-            "Bitte melde dich zuerst an."
+            `Fehler: ${error.message}`,
+            true
         );
 
         showEmpty(
             queueList,
-            "Bitte melde dich zuerst an."
+            `Fehler: ${error.message}`,
+            true
         );
     }
 }
