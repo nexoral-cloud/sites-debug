@@ -21,7 +21,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
 
       - name: Check required files
         shell: bash
@@ -46,7 +46,7 @@ jobs:
             style.js
             style.css
             style_warn.css
-            cloud_catalog.js
+            cloud_manager.js
           )
 
           for file in "${files[@]}"; do
@@ -90,9 +90,15 @@ jobs:
               "commandsTable": os.environ.get("COMMANDS_TABLE", "").strip()
           }
 
-          for name, value in config.items():
-              if not value:
-                  raise SystemExit(
+          required = [
+              "endpoint",
+              "projectId",
+              "bucketId"
+          ]
+
+          for name in required:
+              if not config[name]:
+     xit(
                       f"Missing configuration: {name}"
                   )
 
@@ -107,6 +113,7 @@ jobs:
           touch public/.nojekyll
 
           echo "Website build completed."
+          echo "Published files:"
           ls -la public
 
       - name: Configure GitHub Pages
