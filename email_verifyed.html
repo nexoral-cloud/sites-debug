@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>E-Mail bestätigen</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main>
+    <section class="card auth-card">
+        <h1>E-Mail-Verifizierung</h1>
+
+        <p id="status" class="status" role="status">
+            Verifizierung wird geprüft ...
+        </p>
+
+        <a href="home.html">Zur Cloud</a>
+    </section>
+</main>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
+<script src="auth.js"></script>
+
+<script>
+(async () => {
+    const params = new URLSearchParams(location.search);
+
+    const userId = params.get("userId");
+    const secret = params.get("secret");
+
+    if (!userId || !secret) {
+        Nexoral.status("Ungültiger Bestätigungslink.", true);
+        return;
+    }
+
+    history.replaceState({}, "", location.pathname);
+
+    try {
+        await Nexoral.verifyEmail(userId, secret);
+        Nexoral.status("E-Mail erfolgreich bestätigt!");
+    } catch (error) {
+        Nexoral.status(Nexoral.message(error), true);
+    }
+})();
+</script>
+
+</body>
+</html>
